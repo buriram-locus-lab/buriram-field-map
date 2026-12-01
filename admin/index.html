@@ -265,15 +265,51 @@ dialog pre{font-family:var(--f-mono);font-size:.76rem;background:var(--sunk);bor
     P.querySelector("tbody").onchange = function (e) { var s = e.target.closest("select[data-k]"); if (!s) return; var name = s.closest("tr").dataset.u;
       api("setUser", { username: name, enumerator: +s.value || 0 }).then(function (j) { if (!j.ok) { fail(j); USERS = null; return renderUsers(); } msg("เปลี่ยนเลขผู้เก็บของ " + name + " แล้ว"); USERS = null; renderUsers(); }); };
   }
+  /* Pilot export for questionnaire v2.1: keep rows with instrument v2.1, drop columns empty in all of them, name columns by printed item. */
+  var V21_NAMES = { q1: "i01_birthyear", q1m: "i01_birthmonth", q2: "i02_sex", q3p: "i03_province", q3_district: "i03_district", q3_tambon: "i03_tambon", q3_moo: "i03_village",
+    q4: "i04_lgu_type", q4_text: "i04_lgu_name", q5: "i05_registered", q6: "i06_repeat", q7: "i07_educ", q8: "i08_occ", q8_text: "i08_occ_text", q8b: "i08b_occ2",
+    q9: "i09_workstatus", q9_text: "i09_workstatus_text", q10: "i10_insurance", q11: "i11_hhsize", q12: "i12_income", q12b: "i12b_income_band", q13: "i13_income_stability",
+    q14: "i14_welfare", q15: "i15_debt", q16: "i16_shocks", q17: "i17_actrely", q18: "i18_netrely", q21: "i19_issue", q21_text: "i19_issue_text", q34: "i20_fictional_check",
+    qP1: "i21_pref1_net", qP2: "i22_pref2_recip", qP3: "i23_pref1b_net", qP4: "i24_pref3_cond", qP5: "i25_pref1c_net", qP6: "i26_pref4_certain",
+    q46: "i27_risk1", q47: "i28_risk2", q48: "i29_risk3", qL5: "i30_ipcI_L5", qL11: "i31_ipcP_L11", qL12: "i32_ipcC_L12", qL14: "i33_ipcC_L14", qL15: "i34_ipcP_L15",
+    qATT: "i35_attention", qL21: "i36_ipcI_L21", qL22: "i37_ipcP_L22", qL23: "i38_ipcI_L23", qL24: "i39_ipcC_L24", q59: "i40_zpd1", q60: "i41_zpd2", q61: "i42_zpd3",
+    q63: "i43_phase2", q64a: "i44a_present", q64b: "i44b_uneasy", q64c: "i44c_group_talk", q64d: "i44d_interrupted", q64_text: "i44_note",
+    ipc_I: "ipcI_sum3", ipc_P: "ipcP_sum3", ipc_C: "ipcC_sum3" };
+  function parseCsv(t) {
+    var rows = [], row = [], f = "", q = false, i, c;
+    t = t.replace(/^\ufeff+/, "");
+    for (i = 0; i < t.length; i++) { c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true; else if (c === ",") { row.push(f); f = ""; } else if (c === "\n") { row.push(f); rows.push(row); row = []; f = ""; } else if (c !== "\r") f += c; }
+    if (f !== "" || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  function v21csv(csv) {
+    var R = parseCsv(csv), h = R[0] || [], ii = h.indexOf("instrument");
+    var rows = R.slice(1).filter(function (r) { return r[ii] === "v2.1"; });
+    var keep = h.map(function (_, k) { return rows.some(function (r) { return r[k] !== undefined && r[k] !== ""; }); });
+    var col = function (n) { return h.indexOf(n); };
+    var hd = h.filter(function (_, k) { return keep[k]; }).map(function (n) { return V21_NAMES[n] || n; }).concat(["PrefNet", "AttnPass"]);
+    var cell = function (x) { x = x == null ? "" : String(x); return /[",\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+    var out = [hd.map(cell).join(",")].concat(rows.map(function (r) {
+      var p = ["qP1", "qP3", "qP5"].map(function (n) { var k = col(n); return k >= 0 && r[k] !== "" ? +r[k] : null; }).filter(function (x) { return x !== null; });
+      var net = p.length ? Math.round(p.reduce(function (a, b) { return a + b; }, 0) / p.length * 10) / 10 : "";
+      var at = col("qATT") >= 0 && r[col("qATT")] !== "" ? (+r[col("qATT")] === 1 ? 1 : 0) : "";
+      return r.filter(function (_, k) { return keep[k]; }).concat([net, at]).map(cell).join(",");
+    }));
+    return { csv: out.join("\r\n"), rows: rows.length };
+  }
   function renderExport() {
     $("#px").innerHTML = '<div class="card" style="display:grid;gap:12px"><h3>ดาวน์โหลดชุดข้อมูล</h3><p class="small muted">ไฟล์ CSV (UTF-8 เปิดด้วย Excel, Stata, R ได้) หนึ่งแถวต่อผู้ตอบ ใช้รหัสผู้ตอบเป็นตัวระบุ ไม่มีชื่อ ไม่มีเบอร์โทร ทุกครั้งที่ดาวน์โหลดถูกบันทึกในชีต “บันทึกระบบ”</p>' +
       '<label class="small"><input type="checkbox" id="xt"' + (D && D.phase !== "live" ? " checked" : "") + '> รวมข้อมูลทดสอบ <span class="muted">(ยังไม่เปิดเก็บจริง ข้อมูลทั้งหมดตอนนี้เป็นข้อมูลทดสอบ ต้องติ๊กช่องนี้ไฟล์จึงจะมีข้อมูล)</span></label><div class="tools"><button class="btn primary" data-w="responses">คำตอบทั้งหมด (responses.csv)</button><button class="btn" data-w="conjoint">การเลือกคู่ผู้สมัคร (conjoint.csv)</button></div>' +
-      '<div class="tools"><button class="btn ghost" data-w="pilot">คำตอบนำร่อง (pilot.csv)</button><button class="btn ghost" data-w="pilot_conjoint">คู่ผู้สมัคร นำร่อง (pilot_conjoint.csv)</button></div>' +
+      '<div class="tools"><button class="btn primary" data-w="pilot" data-v21="1">คำตอบนำร่อง ฉบับ 2.1 (pilot_v21.csv)</button></div><p class="small muted" style="margin-top:-6px">เฉพาะชุดที่ตอบด้วยแบบสอบถามฉบับ 2.1 ชื่อคอลัมน์ตามเลขข้อที่พิมพ์ (i19_issue, i21_pref1_net …) มี PrefNet (เฉลี่ยข้อ 21, 23, 25) และ AttnPass (ข้อ 35) คะแนนคู่ผู้สมัครกลับให้แล้ว 100 = เอนไปทางตัวเลือกที่สนใจ · IPC ต่อด้านเป็นผลรวม 3 ข้อ (−9 ถึง +9)</p>' +
+      '<div class="tools"><button class="btn ghost" data-w="pilot">คำตอบนำร่องทั้งหมด (pilot.csv)</button><button class="btn ghost" data-w="pilot_conjoint">คู่ผู้สมัคร นำร่อง (pilot_conjoint.csv)</button></div>' +
       '<p class="small muted">คอลัมน์: code, rid (เลขอ้างอิงฟอร์ม), collector, received, test, flag, started, finished, seconds, mode (0 กระดาษ · 1 อ่านให้ฟัง · 3 QR · 2 ออนไลน์ปิดแล้ว), venue, enumerator, version, order, gsize, gcode, q1 … q64 ตามเลขภายในของแบบสอบถาม (คอลัมน์ qL1–qL24 คือ IPC ข้อ 1–24 ของ Levenson = ข้อ 47–70 ในฉบับ 2.0) (q1m เดือนเกิด, q8b อาชีพรอง, q12b ช่วงรายได้, q64a–q64d บันทึกผู้เก็บ), ipc_I, ipc_P, ipc_C (0–48 ต่อด้าน จุดกึ่งกลาง 24 · ชุดฉบับ 1.9 ที่บันทึกก่อน 18 พ.ย. 2569 เป็น 0–18)</p></div>';
     $("#px").onclick = function (e) { var b = e.target.closest("button[data-w]"); if (!b) return;
       if (demo()) return msg("โหมดตัวอย่าง: ดาวน์โหลดได้เมื่อเชื่อมหลังบ้านแล้ว", true);
       b.disabled = true; api("exportCsv", { which: b.dataset.w, includeTest: $("#xt").checked }).then(function (j) { b.disabled = false; if (!j.ok) return fail(j);
-        var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + j.csv], { type: "text/csv;charset=utf-8" })); a.download = j.name; a.click();
+        if (b.dataset.v21) { var t = v21csv(j.csv); j.csv = t.csv; j.rows = t.rows; j.name = j.name.replace(/^pilot_/, "pilot_v21_"); }
+        var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + j.csv.replace(/^\ufeff+/, "")], { type: "text/csv;charset=utf-8" })); a.download = j.name; a.click();
         if (!j.rows && j.testRows) msg("ไฟล์มีแต่หัวตาราง เพราะมีแต่ข้อมูลทดสอบ " + j.testRows + " แถว ติ๊ก “รวมข้อมูลทดสอบ” แล้วดาวน์โหลดใหม่", true);
         else if (!j.rows) msg("ไฟล์มีแต่หัวตาราง ยังไม่มีคำตอบในชีตนี้", true);
         else msg("ดาวน์โหลด " + j.rows + " แถว"); }); };

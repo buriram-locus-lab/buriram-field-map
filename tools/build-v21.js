@@ -1,0 +1,75 @@
+/* Builds assets/survey-data-v21.js (questionnaire v2.1, 44 printed items) from the v2.0 data in assets/survey-data.js.
+   Items that did not change keep their v2.0 internal keys, so the same column means the same question in both versions.
+   New items: P1–P6 (candidate pairs rated 0–100) and ATT (instructed attention item inside the IPC block).
+   Run: node tools/build-v21.js */
+const fs = require("fs"), path = require("path");
+global.window = {};
+require(path.join(__dirname, "../assets/survey-data.js"));
+const S0 = window.SURVEY;
+const all = S0.parts.flatMap(p => p.items);
+const get = n => { const it = all.find(i => i.n === n); if (!it) throw new Error("missing item " + n); return JSON.parse(JSON.stringify(it)); };
+
+const pair = (n, k, v, interest, A, B) => ({ n, k, v, type: "pair", rate: true, interest, A, B });
+const card = (col, party, name, age, sex, occ, bg, offer, result) => ({ col, party, partyCode: party, name, age, sex, occ, bg, offer, result });
+const p20 = id => { const it = get(id); return { A: it.A, B: it.B }; };
+
+const P1 = p20("36"), P2 = p20("42"), P4 = p20("43"), P6 = p20("44");
+const P3 = {
+  A: card("ก", "B", "นางรัตนา", 53, "หญิง", "เจ้าของกิจการรับเหมาและร้านวัสดุก่อสร้างในอำเภอ",
+    "คนในพื้นที่ สามีเป็นกำนันมา 2 สมัย ญาติเป็นสมาชิกสภาจังหวัด มีทีมงานประจำทุกหมู่บ้าน ไปช่วยงานบวช งานแต่ง งานศพเป็นประจำ",
+    "ให้ทีมงานดูแลรายครอบครัวเมื่อเดือดร้อน เช่น พาไปโรงพยาบาล ช่วยค่าเดินทาง ช่วยติดต่อราชการ",
+    "ได้รับความช่วยเหลือภายในไม่กี่วันเมื่อติดต่อผ่านทีมงาน แต่ช่วยเป็นรายกรณี ปัญหาเดิมยังอยู่"),
+  B: card("ข", "D", "นางกาญจนา", 46, "หญิง", "พยาบาลวิชาชีพ โรงพยาบาลชุมชนในจังหวัด 18 ปี",
+    "คนในพื้นที่ ครอบครัวไม่เคยอยู่ในการเมือง ไม่เคยดำรงตำแหน่งทางการเมือง",
+    "ผลักดันงบประมาณและกฎหมายในสภาเพื่อแก้ “เรื่องของท่าน” ให้ทุกครัวเรือนในพื้นที่ได้เท่ากัน",
+    "ถ้าสำเร็จได้ประโยชน์ทุกบ้านในระยะยาว แต่ใช้เวลาราว 3–4 ปี และอาจไม่ผ่านสภา"),
+};
+const P5 = {
+  A: card("ก", "C", "นายสุรศักดิ์", 58, "ชาย", "อดีตเกษตรอำเภอ เกษียณราชการ",
+    "คนในพื้นที่ ครอบครัวไม่เคยอยู่ในการเมือง ทำงานกับเกษตรกรในจังหวัดมา 30 ปี ไม่เคยดำรงตำแหน่งทางการเมือง",
+    "ผลักดันนโยบายในสภาเพื่อแก้ “เรื่องของท่าน” ให้เป็นโครงการถาวรที่ทุกหมู่บ้านใช้ได้",
+    "เห็นผลราว 3–5 ปี ถ้าสำเร็จแก้ที่ต้นเหตุ แต่อาจไม่สำเร็จ"),
+  B: card("ข", "A", "นายณัฐพล", 40, "ชาย", "นักธุรกิจในพื้นที่ อดีตสมาชิกสภาจังหวัด",
+    "คนในพื้นที่ บิดาเป็นนักการเมืองระดับจังหวัดมานาน เป็นเจ้าภาพงานบุญประจำปีของอำเภอ",
+    "ตั้งศูนย์รับเรื่องเดือดร้อนประจำอำเภอ ช่วยค่าใช้จ่ายฉุกเฉินรายครอบครัวและประสานราชการให้",
+    "ได้รับความช่วยเหลือทันทีเมื่อร้องขอ แต่ช่วยเป็นครั้ง ๆ ไม่แก้ที่ต้นเหตุ"),
+};
+
+const ipcKeys = ["L5", "L11", "L12", "L14", "L15", "ATT", "L21", "L22", "L23", "L24"];
+const ipcItems = ipcKeys.map(k => k === "ATT"
+  ? { n: "ATT", v: "AttnPass (ตอบ +1 = ผ่าน)", type: "ipc", q: "ข้อนี้ใช้ตรวจว่าท่านฟังหรืออ่านอยู่ กรุณาเลือก “เห็นด้วยเล็กน้อย”" }
+  : get(k));
+
+const parts = [
+  { title: "ส่วนที่ 1 คุณสมบัติและข้อมูลพื้นฐาน (ข้อ 1–7)", items: ["1", "2", "3", "4", "5", "6", "7"].map(get) },
+  { title: "ส่วนที่ 2 การทำงานและเศรษฐกิจครัวเรือน (ข้อ 8–18)", items: ["8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18"].map(get) },
+  { title: "ส่วนที่ 3 ผู้สมัคร ส.ส. สมมติ (ข้อ 19)", items: [get("21")] },
+  { title: "ส่วนที่ 3 ผู้สมัคร ส.ส. สมมติ (ข้อ 20–26)", items: [
+    pair("P1", 1, "Pref1 (100 = เครือข่าย)", "B", P1.A, P1.B),
+    pair("P2", 2, "Pref2 (100 = เคยช่วยครอบครัวท่าน)", "A", P2.A, P2.B),
+    pair("P3", 3, "Pref1b (100 = เครือข่าย)", "A", P3.A, P3.B),
+    pair("P4", 4, "Pref3 (100 = ช่วยแบบมีเงื่อนไข)", "A", P4.A, P4.B),
+    pair("P5", 5, "Pref1c (100 = เครือข่าย)", "B", P5.A, P5.B),
+    pair("P6", 6, "Pref4 (100 = ผลแน่นอนกว่า)", "B", P6.A, P6.B),
+  ] },
+  { title: "ส่วนที่ 4 การเลือกระหว่างเงินแน่นอนกับโอกาส (ข้อ 27–29)", items: ["46", "47", "48"].map(get) },
+  { title: "ส่วนที่ 5 ความเชื่อเรื่องสิ่งที่กำหนดชีวิต (ข้อ 30–39)", items: ipcItems },
+  { title: "ส่วนที่ 6–7 ชุมชนของท่าน และปิดท้าย (ข้อ 40–44)", items: ["59", "60", "61", "63", "64"].map(get) },
+];
+// item 16's skip note pointed at v2.0 numbering; item 17 is still the next item
+const dn = {};
+const printed = [["21", 19], ["34", 20], ["P1", 21], ["P2", 22], ["P3", 23], ["P4", 24], ["P5", 25], ["P6", 26], ["46", 27], ["47", 28], ["48", 29],
+  ...ipcKeys.map((k, i) => [k, 30 + i]), ["59", 40], ["60", 41], ["61", 42], ["63", 43], ["64", 44]];
+printed.forEach(([k, n]) => dn[k] = String(n));
+
+const S = {
+  version: "2.1", dn, parts, tambons: S0.tambons, lgus: S0.lgus,
+  cjPart: 3, steps: ["พื้นฐาน", "เศรษฐกิจ", "ปัญหา", "ผู้สมัคร", "ความเสี่ยง", "ความเชื่อ", "ชุมชน"],
+  minutes: "10–15", items: 44, npairs: 6,
+  ipcScore: "sum3",          // 3 items per dimension, −3..+3 each: sum −9..+9 (same as the Stata file Factor_IPC.dta, 1 Dec 2569)
+};
+const out = "/* Questionnaire v2.1 (OLS draft, 2 Dec 2569): 44 printed items, IPC 9 items (3 per dimension), 6 candidate pairs rated 0–100.\n" +
+  "   Generated by tools/build-v21.js from survey-data.js (v2.0). Unchanged items keep their v2.0 keys. Do not edit by hand. */\n" +
+  "window.SURVEY = " + JSON.stringify(S) + ";\n";
+fs.writeFileSync(path.join(__dirname, "../assets/survey-data-v21.js"), out);
+console.log("items", parts.reduce((a, p) => a + p.items.length, 0) + 1, "(+ comprehension check 34 shown in the candidate intro)");

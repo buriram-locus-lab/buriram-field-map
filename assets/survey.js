@@ -1,4 +1,4 @@
-/* Web survey (questionnaire v2.0: IPC 24 items, 76 printed items). Demo mode saves nothing; pilot and live post one JSON record to CONFIG.endpoint.
+/* Web survey. Main page: questionnaire v2.0 (IPC 24 items, 76 printed items). Pilot page: v2.1 (44 items, IPC 9, pairs rated 0–100). Demo mode saves nothing; pilot and live post one JSON record to CONFIG.endpoint.
    No EC review: undergraduate thesis, not for publication, collected on the advisor's instruction (18 Nov 2569).
    Every form is completed in front of a collector: read aloud (1), keyed from paper (0), or on the respondent's phone from a collector's QR (3).
    Remote online answering (mode 2) is closed. Knowledge items 29–33 carry no answer key here: scoring happens only in analysis.
@@ -30,6 +30,13 @@
   const INV = new URLSearchParams(location.search).get("q");
   let invInfo = null;          // {enumerator, venue} once checked
   const PARTS = S.parts;
+  /* v2.1 (pilot page, 2 Dec 2569): candidate pairs rated 0–100 instead of chosen, IPC 9 items, no follow-up items after pair 1.
+     Part positions come from the data so v2.0 (main page) and v2.1 share this file. */
+  const V21 = S.version === "2.1";
+  const CJ = S.cjPart != null ? S.cjPart : 3;                                        // part with the candidate pairs
+  const IPCP = PARTS.findIndex(p => p.items.some(i => i.type === "ipc"));           // part with the IPC items
+  const LAST = PARTS.length - 1;
+  const MINUTES = S.minutes || "30–40", NPAIRS = S.npairs || 5;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -68,7 +75,7 @@
     const c = st.ans["21"];
     if (!c) return `ปัญหาที่ท่านเลือกไว้ในข้อ ${DN("21")}`;
     if (c === 12) return (st.txt["21"] || "").trim() || "เรื่องที่ท่านระบุ";
-    return PARTS[2].items.find(i => i.n === "21").o.find(o => o.c === c).t;
+    return PARTS.flatMap(p => p.items).find(i => i.n === "21").o.find(o => o.c === c).t;
   }
   const otherIssue = () => st.ans["21"] === 4 ? "การดูแลผู้สูงอายุและเบี้ยยังชีพ" : "ถนน ไฟฟ้า น้ำประปา";
   const fill = s => s.replace(/“เรื่องของท่าน”/g, `“${issueText()}”`).replace(/“เรื่องอื่น”/g, `“${otherIssue()}”`);
@@ -97,9 +104,9 @@
   }
 
   /* ---------- progress ---------- */
-  const STEPS = ["พื้นฐาน", "เศรษฐกิจ", "การเมือง", "ผู้สมัคร", "ความเสี่ยง", "ความเชื่อ", "ชุมชน"];
+  const STEPS = S.steps || ["พื้นฐาน", "เศรษฐกิจ", "การเมือง", "ผู้สมัคร", "ความเสี่ยง", "ความเชื่อ", "ชุมชน"];
   function progress() {
-    const cur = st.screen === "part" ? st.part : st.screen === "done" ? 7 : -1;
+    const cur = st.screen === "part" ? st.part : st.screen === "done" ? PARTS.length : -1;
     return `<ol class="steps" aria-label="ความคืบหน้า">${STEPS.map((s, i) =>
       `<li class="${i < cur ? "done" : i === cur ? "now" : ""}" ${i === cur ? 'aria-current="step"' : ""}><b class="num">${i + 1}</b><span>${s}</span></li>`).join("")}</ol>`;
   }
@@ -229,7 +236,7 @@
     let pre = "";
     if (it.know && (!prev || !prev.know)) pre = `<div class="notice acc know"><b>${esc(it.lead.replace(/\s*\(.*\)$/, ""))}</b><br><span class="small">บางข้อถูก บางข้อไม่ถูก ถ้าไม่แน่ใจตอบว่าไม่ทราบได้ ไม่ใช่การสอบ และระบบจะไม่แสดงเฉลย</span></div>`;
     else if (it.lead && !it.know && (!prev || prev.lead !== it.lead)) pre = `<div class="notice acc know"><b>${esc(it.lead)}</b><br><span class="small">${it.o === undefined ? "" : esc(it.o.map(o => o.c + " " + o.t).join(" · "))}</span></div>`;
-    if (PARTS[5].items[0] === it) pre = `<div class="notice acc"><b>ไม่มีคำตอบถูกหรือผิด</b><br><span class="small">ขอให้บอกก่อนว่าเห็นด้วยหรือไม่เห็นด้วย แล้วบอกว่าเล็กน้อย ปานกลาง หรือมาก ไม่มีตัวเลือกตรงกลาง</span></div>`;
+    if (PARTS[IPCP].items[0] === it) pre = `<div class="notice acc"><b>ไม่มีคำตอบถูกหรือผิด</b><br><span class="small">ขอให้บอกก่อนว่าเห็นด้วยหรือไม่เห็นด้วย แล้วบอกว่าเล็กน้อย ปานกลาง หรือมาก ไม่มีตัวเลือกตรงกลาง</span></div>`;
     const hint = it.hint ? `<p class="hint">${esc(it.hint)}</p>` : "";
     const q = esc(it.q).replace(/\(ตอบได้มากกว่า 1 ข้อ\)/, '<span class="tag">ตอบได้หลายข้อ</span>').replace(/\(เลือก 1 ข้อ\)/, '<span class="tag">เลือก 1 ข้อ</span>');
     return `${pre}<fieldset class="q t-${it.type}" id="q-${it.n}" data-n="${it.n}" ${visible(it) ? "" : "hidden"}><legend class="qh"><span class="qn num">${DN(it.n)}</span><span class="qt">${q}</span></legend>${hint}<div class="qa">${body(it)}</div></fieldset>`;
@@ -254,7 +261,7 @@
     if (st.screen === "intro") return renderIntro();
     if (st.screen === "out") return renderOut();
     if (st.screen === "done") return renderDone();
-    if (st.part === 3) return renderConjoint();
+    if (st.part === CJ) return renderConjoint();
     renderPart();
   }
 
@@ -264,11 +271,11 @@
       <h2>ก่อนเริ่ม</h2>
       <div class="infogrid">
         <div><b>งานวิจัยนี้ศึกษาอะไร</b><p>วิธีที่ผู้มีสิทธิเลือกตั้งในบุรีรัมย์ชั่งน้ำหนักระหว่างผู้สมัครที่ช่วยเหลือเป็นรายครัวเรือน กับผู้สมัครที่เสนอนโยบาย และความเชื่อของแต่ละคนว่าชีวิตถูกกำหนดโดยอะไร</p></div>
-        <div><b>ท่านจะต้องทำอะไร</b><p>ตอบคำถาม 7 ส่วน รวมการเลือกผู้สมัครสมมติ 5 คู่ ใช้เวลาประมาณ 30–40 นาที</p></div>
+        <div><b>ท่านจะต้องทำอะไร</b><p>ตอบคำถาม 7 ส่วน รวม${V21 ? "การให้คะแนนผู้สมัครสมมติ" : "การเลือกผู้สมัครสมมติ"} ${NPAIRS} คู่ ใช้เวลาประมาณ ${MINUTES} นาที</p></div>
         <div><b>สิทธิของท่าน</b><p>ไม่ต้องบอกชื่อ ข้ามข้อที่ไม่สบายใจได้ และหยุดได้ทุกเมื่อ แบบสอบถามนี้ไม่ถามว่าท่านเลือกผู้สมัครหรือพรรคใด</p></div>
         <div><b>ข้อมูลของท่าน</b><p>ใช้วิเคราะห์ในภาพรวมเท่านั้น ไม่นำเสนอรายบุคคลหรือรายหมู่บ้าน</p></div>
       </div>
-      ${PILOT_PAGE ? `<div class="notice acc"><b>แบบสอบถามนำร่อง</b><br><span class="small">ใช้ทดสอบความเข้าใจคำถามและเวลาที่ใช้ เก็บนอกพื้นที่บุรีรัมย์ได้ทุกที่ คำถามเหมือนฉบับจริงทุกข้อ ยกเว้นข้อ 3–4 ที่ให้พิมพ์จังหวัด อำเภอ ตำบล และ อปท. เอง คำตอบไม่นับเป็นข้อมูลวิจัยของบุรีรัมย์</span></div>` : ""}
+      ${PILOT_PAGE ? `<div class="notice acc"><b>แบบสอบถามนำร่อง</b><br><span class="small">ใช้ทดสอบความเข้าใจคำถามและเวลาที่ใช้ เก็บนอกพื้นที่บุรีรัมย์ได้ทุกที่ ${V21 ? "ฉบับ 2.1 (ปรับปรุง): 44 ข้อ ให้คะแนนผู้สมัคร 0–100 และความเชื่อ 9 ข้อ ข้อ 3–4 ให้พิมพ์จังหวัด อำเภอ ตำบล และ อปท. เอง" : "คำถามเหมือนฉบับจริงทุกข้อ ยกเว้นข้อ 3–4 ที่ให้พิมพ์จังหวัด อำเภอ ตำบล และ อปท. เอง"} คำตอบไม่นับเป็นข้อมูลวิจัยของบุรีรัมย์</span></div>` : ""}
       ${DEMO ? `<div class="notice"><b>โหมดตัวอย่าง:</b> หน้านี้ใช้ดูและทดลองแบบสอบถามเท่านั้น ระบบไม่ส่งหรือบันทึกคำตอบใด ๆ การเก็บข้อมูลจริงจะเปิดหลังคณะกรรมการจริยธรรมการวิจัยในมนุษย์ (EC) อนุมัติ</div>` : ""}
       ${!DEMO ? `<div class="notice ${isPilot() || PHASE === "pilot" ? "acc" : isTestRun() ? "" : "ok"}" id="phasebox">${phaseNote()}</div>` : ""}
       ${INV ? `<div class="notice acc" id="invbox">กำลังตรวจ QR…</div>` : ""}
@@ -461,7 +468,7 @@
 
   function partHead(i, extra = "") {
     const P = PARTS[i];
-    const m = P.title.match(/^ส่วนที่ (\d) (.+?) \((ข้อ .+)\)$/);
+    const m = P.title.match(/^ส่วนที่ (\d(?:–\d)?) (.+?) \((ข้อ .+)\)$/);
     const bar = st.meta.mode === 0 || st.meta.mode === 1 ? `<p class="codebar">เลขอ้างอิงฟอร์ม <b class="num">${refOf()}</b><span>รหัสผู้ตอบจะออกหลังส่ง</span></p>` : "";
     return `${progress()}<header class="phead">${bar}<p class="eyebrow">ส่วนที่ ${m[1]} · ${m[3]}</p><h2>${m[2]}</h2>${extra}</header>`;
   }
@@ -487,7 +494,7 @@
     form.onclick = e => { if (e.target.id === "brkclear") { delete st.ans["12b"]; refresh("12"); const i = $('input[name="q_12"]'); if (i) i.focus(); } };
     $("#back").onclick = goBack;
     $("#next").onclick = () => next(items);
-    const af = $("#autofill"); if (af) af.onclick = () => { autofill(items); st.part === 3 ? renderConjoint() : renderPart(); };
+    const af = $("#autofill"); if (af) af.onclick = () => { autofill(items); st.part === CJ ? renderConjoint() : renderPart(); };
   }
   function onInput(e, items) {
     const t = e.target;
@@ -555,7 +562,7 @@
     }
     const miss = items.filter(it => !answered(it));
     $$(".q.miss").forEach(q => q.classList.remove("miss"));
-    const key = st.screen + st.part + (st.part === 3 ? st.cj.stage : "");     // warn once per screen
+    const key = st.screen + st.part + (st.part === CJ ? st.cj.stage : "");     // warn once per screen
     if (miss.length && !st.warned[key]) {
       miss.forEach(it => { const q = $(`#q-${it.n}`); if (q) q.classList.add("miss"); });
       const first = $(`#q-${miss[0].n}`);
@@ -572,16 +579,16 @@
       const out = (y && y > 2551) || lateBorn() || st.ans["5"] === 3 || st.ans["6"] === 2;
       if (out) { st.screen = "out"; return render(); }
     }
-    if (st.part === 3) return cjAdvance();         // only the follow-up screen (37–41) comes here
-    if (st.part === 6) return finish();
-    st.part++; if (st.part === 3) st.cj.stage = "intro";
+    if (st.part === CJ) return cjAdvance();         // only the follow-up screen (37–41) comes here
+    if (st.part === LAST) return finish();
+    st.part++; if (st.part === CJ) st.cj.stage = "intro";
     render();
   }
   function goBack() {
-    if (st.part === 3 && st.cj.stage !== "intro") return cjBack();
+    if (st.part === CJ && st.cj.stage !== "intro") return cjBack();
     if (st.part === 0) { st.screen = "intro"; return render(); }
     st.part--;
-    if (st.part === 3) { if (st.ans["34"] === 0) st.cj.stage = "intro"; else { ensureTasks(); st.cj.stage = "task"; st.cj.i = st.cj.tasks.length - 1; } }
+    if (st.part === CJ) { if (st.ans["34"] === 0) st.cj.stage = "intro"; else { ensureTasks(); st.cj.stage = "task"; st.cj.i = st.cj.tasks.length - 1; } }
     render();
   }
 
@@ -651,14 +658,14 @@
     return { k, design: "random", L: A, Rt: B, choice: null };
   }
   function makeFixedTasks() {
-    const pairs = PARTS[3].items.filter(i => i.type === "pair");
-    return [1, 2, 3, 4, 5].map(k => {                           // v1.8: always pair 1 → 5; set B swaps the columns
+    const pairs = PARTS[CJ].items.filter(i => i.type === "pair");
+    return pairs.map(x => x.k).sort((a, b) => a - b).map(k => {   // v1.8: always pair 1 → 5 (v2.1: 1 → 6); set B swaps the columns
       const p = pairs.find(x => x.k === k);
       let L = { ...p.A }, Rt = { ...p.B };
       if (st.meta.version === "B") [L, Rt] = [Rt, L];
       const [la, lb] = Avatar.pairLooks(L.sex, Rt.sex, R)(L.age, Rt.age);
       L.look = la; Rt.look = lb;
-      return { k, n: p.n, v: p.v, design: "fixed", pre: p.pre, L, Rt, choice: null, A: p.A.name };
+      return { k, n: p.n, v: p.v, design: "fixed", pre: p.pre, L, Rt, choice: null, A: p.A.name, rate: !!p.rate, interest: p.interest, raw: null };
     });
   }
   function ensureTasks() {
@@ -712,7 +719,7 @@
       <div class="cand-top">${Avatar.svg(p.look, uid)}<div class="who"><span class="col">ผู้สมัคร ${col}</span><h3>${esc(p.name)}</h3><p class="num small">อายุ ${p.age} ปี · ${p.sex}</p><span class="party">${mk && mk.party ? mk.party : /^[A-D]$/.test(party) ? "พรรค " + party : esc(party)}</span></div></div>
       <dl>${task.design === "fixed" ? ROWS_FIXED.map(k => { const odds = k === "result" && (fill(p[k]).match(/โอกาสสำเร็จ (\d+) ใน 10/) || [])[1];
         return `<div${mk && mk[k] ? ' class="dif"' : ""}><dt>${ROW_L[k]}</dt><dd>${mk && mk[k] ? mk[k] : esc(fill(p[k]))}${odds ? beanRow(+odds) : ""}</dd></div>`; }).join("") : rowsFor(p, task.design).map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-      <button type="button" class="btn choose" data-side="${side}">เลือกผู้สมัคร ${col}</button>
+      ${task.rate ? "" : `<button type="button" class="btn choose" data-side="${side}">เลือกผู้สมัคร ${col}</button>`}
       <span class="stamp" aria-hidden="true">เลือกแล้ว</span>
     </article>`;
   }
@@ -721,15 +728,16 @@
     ensureTasks();
     const c = st.cj;
     if (c.stage === "follow") {                    // after pair 1: items 37–41
-      const items = PARTS[3].items.filter(i => i.follow);
-      app.innerHTML = partHead(3) + `<form class="panel" novalidate><p class="lead">คำถามต่อจากคู่ที่ 1 (นายวิชัย และนายสมพงษ์)</p>${items.map((it, k) => itemHTML(it, items[k - 1])).join("")}<div class="nav">${navBtns()}</div></form>`;
+      const items = PARTS[CJ].items.filter(i => i.follow);
+      app.innerHTML = partHead(CJ) + `<form class="panel" novalidate><p class="lead">คำถามต่อจากคู่ที่ 1 (นายวิชัย และนายสมพงษ์)</p>${items.map((it, k) => itemHTML(it, items[k - 1])).join("")}<div class="nav">${navBtns()}</div></form>`;
       return bindForm(items);
     }
     if (c.stage === "intro") {
-      app.innerHTML = partHead(3) + `<section class="panel">
-        <p class="lead">ต่อไปจะให้ท่านดูผู้สมัคร ส.ส. เขตสมมติ 5 คู่ ทุกคนแต่งขึ้น พรรค A ถึง D ก็เป็นพรรคสมมติ ให้ท่านเลือกคนที่จะลงคะแนนให้ในแต่ละคู่ ไม่มีคำตอบถูกหรือผิด</p>
-        <ul class="bul"><li>ภาพผู้สมัครเป็นภาพวาดประกอบเท่านั้น</li><li>“เรื่องของท่าน” ในคู่ผู้สมัคร คือ <b>${esc(issueText())}</b> ที่ท่านเลือกไว้ในข้อ ${DN("21")} (ข้อ ${DN("35")}: ระบบเติมให้แล้ว)</li></ul>
-        <fieldset class="q" id="q-34"><legend class="qh"><span class="qn num">${DN("34")}</span><span class="qt">ตรวจความเข้าใจ: ผู้สมัครที่จะเห็นต่อไปนี้เป็นคนจริงหรือคนสมมติ</span></legend>
+      app.innerHTML = partHead(CJ) + `<section class="panel">
+        ${V21 ? `<p class="lead">ต่อไปจะให้ท่านดูผู้สมัคร ส.ส. เขต ${NPAIRS} คู่ ผู้สมัครทุกคนเป็นคนที่แต่งขึ้น ไม่ใช่นักการเมืองจริง พรรค A ถึง D ก็เป็นพรรคสมมติ แต่ละคู่ให้ท่านบอกว่าเอนไปทางใครมากกว่ากัน เป็นตัวเลขตั้งแต่ 0 ถึง 100 ไม่มีคำตอบถูกหรือผิด</p>`
+          : `<p class="lead">ต่อไปจะให้ท่านดูผู้สมัคร ส.ส. เขตสมมติ 5 คู่ ทุกคนแต่งขึ้น พรรค A ถึง D ก็เป็นพรรคสมมติ ให้ท่านเลือกคนที่จะลงคะแนนให้ในแต่ละคู่ ไม่มีคำตอบถูกหรือผิด</p>`}
+        <ul class="bul"><li>ภาพผู้สมัครเป็นภาพวาดประกอบเท่านั้น</li><li>“เรื่องของท่าน” ในคู่ผู้สมัคร คือ <b>${esc(issueText())}</b> ที่ท่านเลือกไว้ในข้อ ${DN("21")}${V21 ? " (ระบบเติมให้แล้ว)" : ` (ข้อ ${DN("35")}: ระบบเติมให้แล้ว)`}</li></ul>
+        <fieldset class="q" id="q-34"><legend class="qh"><span class="qn num">${DN("34")}</span><span class="qt">${V21 ? "ผู้สมัครที่ท่านจะเห็นต่อไปนี้เป็นคนจริงหรือคนที่แต่งขึ้น" : "ตรวจความเข้าใจ: ผู้สมัครที่จะเห็นต่อไปนี้เป็นคนจริงหรือคนสมมติ"}</span></legend>
           <div class="opts row"><label class="opt"><input type="radio" name="cmp" value="1"><span class="box"></span><span class="ot">คนสมมติ</span></label><label class="opt"><input type="radio" name="cmp" value="2"><span class="box"></span><span class="ot">คนจริง</span></label><label class="opt"><input type="radio" name="cmp" value="3"><span class="box"></span><span class="ot">ไม่แน่ใจ</span></label></div>
           <p class="live small" id="cmpfb">${c.fails ? `<span class="bad">ผู้สมัครทุกคนเป็นคนสมมติ ขอให้อ่านคำชี้แจงอีกครั้งแล้วตอบใหม่</span>` : ""}</p></fieldset>
         <div class="nav">${navBtns("เริ่มคู่ที่ 1")}</div></section>`;
@@ -740,7 +748,7 @@
         if (!v) { $("#q-34").classList.add("miss"); return; }
         if (v.value === "1") { st.ans["34"] = c.fails ? 2 : 1; c.stage = "task"; c.i = 0; return render(); }
         c.fails++;
-        if (c.fails >= 2) { st.ans["34"] = 0; toast(`ข้ามการเลือกผู้สมัคร ไปส่วนที่ 5 (ข้อ ${DN("46")})`); st.part = 4; return render(); }
+        if (c.fails >= 2) { st.ans["34"] = 0; toast(`ข้ามคู่ผู้สมัคร ไปข้อ ${DN(PARTS[CJ + 1].items[0].n)}`); st.part = CJ + 1; return render(); }
         $("#cmpfb").innerHTML = `<span class="bad">ผู้สมัครทุกคนเป็นคนสมมติ ขอให้อ่านคำชี้แจงอีกครั้งแล้วตอบใหม่</span>`;
         v.checked = false;
       };
@@ -749,16 +757,17 @@
     // task screen
     const t = c.tasks[c.i];
     const pre = t.pre ? `<div class="notice acc">${esc(t.pre.replace(/[“”]/g, ""))}</div>` : "";
-    app.innerHTML = partHead(3) + `<section class="panel conj">
+    app.innerHTML = partHead(CJ) + `<section class="panel conj">
       <div class="conj-head"><p class="eyebrow num">คู่ที่ ${c.i + 1} / ${c.tasks.length}</p>
-        <div class="dots">${c.tasks.map((x, i) => `<i class="${x.choice ? "on" : ""}${i === c.i ? " cur" : ""}"></i>`).join("")}</div></div>
+        <div class="dots">${c.tasks.map((x, i) => `<i class="${x.choice || x.raw != null ? "on" : ""}${i === c.i ? " cur" : ""}"></i>`).join("")}</div></div>
       ${pre}
-      <h3 class="ask"><span class="qn num">${DN(t.n)}</span> ถ้าท่านต้องเลือกระหว่างผู้สมัครสองคนนี้ ท่านจะลงคะแนนให้คนใด</h3>
+      <h3 class="ask"><span class="qn num">${DN(t.n)}</span> ${t.rate ? "ถ้าเลือกตั้งพรุ่งนี้ ท่านเอนไปทางใครมากกว่ากัน (0–100)" : "ถ้าท่านต้องเลือกระหว่างผู้สมัครสองคนนี้ ท่านจะลงคะแนนให้คนใด"}</h3>
       ${pairMarks(t) ? `<p class="dfnote"><mark class="df">ข้อความที่ขีดเน้น</mark> คือจุดที่สองคนนี้ต่างกัน นอกนั้นเหมือนกัน</p>` : ""}
       <div class="pair">${candCard(t.L, "L", t, "ก")}<div class="vs" aria-hidden="true">หรือ</div>${candCard(t.Rt, "R", t, "ข")}</div>
+      ${t.rate ? rateBox(t) : ""}
       <div class="nav"><button type="button" class="btn ghost" id="back">← ย้อนกลับ</button>
         <span class="navr">${DEMO && t.design === "random" ? `<button type="button" class="btn ghost" id="reroll" title="สุ่มคุณลักษณะคู่นี้ใหม่ (โหมดตัวอย่าง)">↻ สุ่มคู่นี้ใหม่</button>` : ""}
-        <button type="button" class="btn primary" id="next" ${t.choice ? "" : "disabled"}>ถัดไป</button></span></div>
+        <button type="button" class="btn primary" id="next" ${t.choice || t.raw != null ? "" : "disabled"}>ถัดไป</button></span></div>
     </section>`;
     $("#back").onclick = goBack;
     $("#next").onclick = cjAdvance;
@@ -767,6 +776,7 @@
       const pair = $(".pair"); pair.classList.add("flip");
       setTimeout(() => { c.tasks[c.i] = makeRandomTask(t.k); renderConjoint(); }, reduce ? 0 : 260);
     };
+    if (t.rate) { bindRate(t); return; }
     $(".pair").onclick = e => {
       const card = e.target.closest(".cand"); if (!card) return;
       if (e.target.closest("dl") && !e.target.closest(".choose") && window.getSelection().toString()) return;
@@ -780,14 +790,42 @@
       st.cjT = setTimeout(cjAdvance, reduce ? 300 : 900);
     };
   }
+  /* ---------- v2.1: rate a pair 0–100 (0 = candidate on the left certain, 100 = candidate on the right certain).
+     No starting value, so 50 is never offered first. Stored answer is recoded: 100 = the option the pair is about (data: interest). ---------- */
+  function rateBox(t) {
+    const v = t.raw;
+    return `<div class="rate" role="group" aria-label="คะแนน 0 ถึง 100">
+      <div class="rate-ends"><span>เลือก${esc(t.L.name)}แน่นอน</span><span>เท่า ๆ กัน</span><span>เลือก${esc(t.Rt.name)}แน่นอน</span></div>
+      <div class="rate-ticks">${Array.from({ length: 11 }, (_, k) => k * 10).map(x => `<button type="button" class="rt${v === x ? " on" : ""}" data-v="${x}">${x}</button>`).join("")}</div>
+      <div class="inrow rate-in"><span class="pre">คะแนน</span><input class="txt short num" type="number" inputmode="numeric" min="0" max="100" step="1" id="rateval" value="${v != null ? v : ""}" placeholder="0–100"><span class="post">บอกค่าใดก็ได้ เช่น 35 หรือ 70</span></div>
+    </div>`;
+  }
+  function setRate(t, raw) {
+    const c = st.cj;
+    if (raw == null || isNaN(raw)) { t.raw = null; delete st.ans[t.n]; }
+    else {
+      t.raw = Math.max(0, Math.min(100, Math.round(raw)));
+      t.at = Math.round(performance.now() - st.t0);
+      const towardB = st.meta.version === "B" ? 100 - t.raw : t.raw;               // toward candidate ข of set A
+      st.ans[t.n] = t.interest === "A" ? 100 - towardB : towardB;
+    }
+    $$(".rate .rt").forEach(b => b.classList.toggle("on", t.raw != null && +b.dataset.v === t.raw));
+    $$(".dots i")[c.i].classList.toggle("on", t.raw != null);
+    $("#next").disabled = t.raw == null;
+  }
+  function bindRate(t) {
+    $(".rate-ticks").onclick = e => { const b = e.target.closest(".rt"); if (!b) return; $("#rateval").value = b.dataset.v; setRate(t, +b.dataset.v); };
+    $("#rateval").oninput = e => { const x = e.target.value === "" ? null : +e.target.value; setRate(t, x); };
+  }
   function cjAdvance() {
     clearTimeout(st.cjT);
     const c = st.cj;
     if (c.stage === "task") {
-      if (!c.tasks[c.i].choice) return;
-      if (c.i === 0 && !c.follow.done) { c.stage = "follow"; c.follow.done = true; return render(); }
+      const tk = c.tasks[c.i];
+      if (tk.rate ? tk.raw == null : !tk.choice) return;
+      if (c.i === 0 && !c.follow.done && PARTS[CJ].items.some(i => i.follow)) { c.stage = "follow"; c.follow.done = true; return render(); }
       if (c.i < c.tasks.length - 1) { c.i++; return render(); }
-      st.part = 4; st.screen = "part"; return render();
+      st.part = CJ + 1; st.screen = "part"; return render();
     }
     if (c.stage === "follow") { c.stage = "task"; c.i = Math.min(1, c.tasks.length - 1); return render(); }
   }
@@ -797,7 +835,7 @@
     if (c.stage === "follow") { c.stage = "task"; c.i = 0; return render(); }
     if (c.stage === "task") {
       if (c.i === 0) { c.stage = "intro"; return render(); }
-      if (c.i === 1) { c.stage = "follow"; return render(); }
+      if (c.i === 1 && c.follow.done) { c.stage = "follow"; return render(); }
       c.i--; return render();
     }
   }
@@ -806,8 +844,13 @@
      Scored when at least 6 of 8 items are answered (mean × 8, analysis plan v1.0). Kept for the researchers only: respondents never see a score. ---------- */
   function scores() {
     const s = { I: 0, P: 0, C: 0 }, n = { I: 0, P: 0, C: 0 };
-    for (const it of PARTS[5].items) { const v = st.ans[it.n]; if (typeof v === "number") { s[it.dim] += v; n[it.dim]++; } }
+    for (const it of PARTS[IPCP].items) { const v = st.ans[it.n]; if (it.dim && typeof v === "number") { s[it.dim] += v; n[it.dim]++; } }
     const out = {};
+    if (S.ipcScore === "sum3") {                 // v2.1: 3 items per dimension, sum −9..+9, scored only when all 3 are answered
+      for (const k of ["I", "P", "C"]) out[k] = n[k] === 3 ? s[k] : null;
+      out.complete = n.I === 3 && n.P === 3 && n.C === 3;
+      return out;
+    }
     for (const k of ["I", "P", "C"]) out[k] = n[k] === 8 ? s[k] + 24 : n[k] >= 6 ? Math.round((s[k] / n[k]) * 8 + 24) : null;
     out.complete = n.I === 8 && n.P === 8 && n.C === 8;
     return out;
@@ -816,9 +859,9 @@
   function record() {
     const sc = scores();
     return {
-      meta: { id: st.meta.id, code: null, test: DEMO || isTestRun(), phase: !DEMO && isPilot() ? "pilot" : undefined, enumerator: st.meta.enumerator, collector: st.meta.mode === 0 || st.meta.mode === 1 ? st.meta.collector : "", cdate: st.meta.cdate, collectedBE: beYear(st.meta.cdate || todayISO()), started: st.meta.started, finished: new Date().toISOString(), seconds: Math.round((performance.now() - (st.t0 || 0)) / 1000), mode: st.meta.mode, venue: st.meta.venue, design: st.meta.design, version: st.meta.version, order: st.meta.order, gsize: st.meta.mode === 3 ? "" : st.meta.group.size, gcode: st.meta.group.size > 1 ? st.meta.group.code : "", instrument: "v2.0" },
-      answers: { ...st.ans }, text: { ...st.txt },
-      conjoint: (st.cj.tasks || []).map((t, i) => ({ task: i + 1, pair: t.k, item: t.n, chosen: t.choice, ms: t.at, left: strip(t.L, t.design), right: strip(t.Rt, t.design) })),
+      meta: { id: st.meta.id, code: null, test: DEMO || isTestRun(), phase: !DEMO && isPilot() ? "pilot" : undefined, enumerator: st.meta.enumerator, collector: st.meta.mode === 0 || st.meta.mode === 1 ? st.meta.collector : "", cdate: st.meta.cdate, collectedBE: beYear(st.meta.cdate || todayISO()), started: st.meta.started, finished: new Date().toISOString(), seconds: Math.round((performance.now() - (st.t0 || 0)) / 1000), mode: st.meta.mode, venue: st.meta.venue, design: st.meta.design, version: st.meta.version, order: st.meta.order, gsize: st.meta.mode === 3 ? "" : st.meta.group.size, gcode: st.meta.group.size > 1 ? st.meta.group.code : "", instrument: "v" + (S.version || "2.0") },
+      answers: Object.assign({ ...st.ans }, isPilot() && st.ans["3"] && st.ans["3"].p ? { "3p": st.ans["3"].p } : {}), text: { ...st.txt },   // 3p: typed province (the server's flat columns keep only district / tambon / village)
+      conjoint: (st.cj.tasks || []).map((t, i) => ({ task: i + 1, pair: t.k, item: t.n, chosen: t.rate ? (t.raw == null ? "" : "rate:" + t.raw) : t.choice, ms: t.at, left: strip(t.L, t.design), right: strip(t.Rt, t.design) })),
       ipc: { I: sc.I, P: sc.P, C: sc.C, complete: sc.complete },
       contact: st.ans["63"] === 1 && st.contact && validPhone(st.contact.phone) ? { phone: String(st.contact.phone).replace(/\D/g, ""), time: st.contact.time || "" } : undefined,
     };
@@ -917,7 +960,7 @@
   /* ---------- phase: read from the server; changed by an admin with a code ---------- */
   function phaseNote() {
     if (PILOT_PAGE) {
-      if (SELF) return PHASE === "pilot" ? `<b>เปิดรับคำตอบ</b><br><span class="small">ใช้เวลาประมาณ 30–40 นาที</span>` : PHASE === "test" ? `<b>${PH_LABEL.test}</b><br><span class="small">ยังไม่เปิดรับคำตอบจริง คำตอบจะบันทึกเป็นข้อมูลทดสอบ</span>` : `<b>ปิดรับคำตอบแล้ว</b>`;
+      if (SELF) return PHASE === "pilot" ? `<b>เปิดรับคำตอบ</b><br><span class="small">ใช้เวลาประมาณ ${MINUTES} นาที</span>` : PHASE === "test" ? `<b>${PH_LABEL.test}</b><br><span class="small">ยังไม่เปิดรับคำตอบจริง คำตอบจะบันทึกเป็นข้อมูลทดสอบ</span>` : `<b>ปิดรับคำตอบแล้ว</b>`;
       if (PHASE === "pilot") return `<b>${PH_LABEL.pilot}</b><br><span class="small">ลิงก์ให้ผู้ตอบทำเองทางไกล: <a href="${SELF_URL}">${esc(SELF_URL)}</a> (ส่งให้คนที่ยินยอมแล้วเท่านั้น)<br>ผู้ตอบพิมพ์จังหวัด อำเภอ และตำบลเอง คำตอบแยกไว้ในชีตนำร่อง ไม่นำไปทดสอบสมมติฐาน และไม่ขอเบอร์โทรสำหรับระยะที่ 2 รหัสผู้ตอบขึ้นต้นด้วย P-</span>`;
       if (PHASE === "test") return `<b>${PH_LABEL.test}</b><br><span class="small">ระบบยังไม่เปิดช่วงนำร่อง คำตอบจากหน้านี้จะบันทึกเป็นข้อมูลทดสอบ ผู้ดูแลต้องพิมพ์รหัส pilot ก่อนลงพื้นที่</span>`;
       return `<b>ระบบเปิดเก็บข้อมูลจริงอยู่</b><br><span class="small">หน้านำร่องส่งคำตอบไม่ได้ในช่วงนี้</span>`;
@@ -967,6 +1010,6 @@
   if (!DEMO && CONFIG.endpoint && outbox().length) flush();
   window.addEventListener("online", () => { if (!DEMO && outbox().length) flush(); });
   const jump = (DEMO || isTestRun()) && location.hash.match(/^#p([1-7])$/);
-  if (jump) { st.meta.mode = 1; st.meta.venue = 1; st.meta.enumerator = 1; st.meta.started = new Date().toISOString(); st.t0 = performance.now(); st.screen = "part"; st.part = +jump[1] - 1; if (st.part === 3) st.cj.stage = "intro"; }
+  if (jump) { st.meta.mode = 1; st.meta.venue = 1; st.meta.enumerator = 1; st.meta.started = new Date().toISOString(); st.t0 = performance.now(); st.screen = "part"; st.part = +jump[1] - 1; if (st.part === CJ) st.cj.stage = "intro"; }
   render();
 })();
