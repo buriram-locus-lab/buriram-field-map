@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>แบบสอบถามนำร่อง · แบบสอบถาม · Econ Socio-Lab</title>
-<meta name="description" content="แบบสอบถามนำร่อง ฉบับที่ 2.1 ผู้ตอบกรอกจังหวัด อำเภอ ตำบลเอง">
+<meta name="description" content="แบบสอบถามนำร่อง ฉบับที่ 2.3 ผู้ตอบกรอกจังหวัด อำเภอ ตำบลเอง">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -178,6 +178,12 @@ mark.df{color:inherit;background:linear-gradient(transparent 52%,#fde58a 52%,#fd
 .cand.picked .stamp{opacity:1;transform:rotate(8deg) scale(1)}
 @media (max-width:700px){.pair{grid-template-columns:1fr}.vs{justify-self:center}.av{width:88px}.cand.r{animation-name:inL}}
 
+/* v2.3: the one detailed candidate story (item 20) */
+.story{margin:2px 0 12px;overflow-x:auto}
+.story table{width:100%;border-collapse:collapse;font-size:.9rem;line-height:1.45}
+.story th,.story td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.story thead th{background:var(--sunk);font-weight:600}
+.story tbody th{width:5.5em;color:var(--muted);font-weight:500;white-space:nowrap}
 /* v2.1: pair rated 0–100 */
 .rate{display:grid;gap:8px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .rate-ends{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;font-size:.82rem;color:var(--muted)}
@@ -270,7 +276,7 @@ details.brk[open]{display:grid;gap:8px}
 <nav class="site-nav" aria-label="เมนูหลัก"><div class="wrap"><a class="brand" href="../../"><img class="logo" src="../../assets/logo.svg" alt="" width="33" height="22">Econ Socio-Lab</a><ul><li><a class="nl" href="../../#intro">บทนำ</a></li><li><a class="nl" href="../../#lit">วรรณกรรม</a></li><li><a class="nl" href="../../#method">ระเบียบวิธี</a></li><li><a class="nl" href="../../codes/">บัตรรหัส</a></li><li><a class="nl cta" href="../../survey/" aria-current="page">แบบสอบถาม</a></li><li><a class="nl" href="../../admin/">เข้าสู่ระบบ</a></li></ul></div></nav>
 <main class="wrap">
   <div class="top">
-    <p class="eyebrow">แบบสอบถามนำร่อง ฉบับที่ 2.1 (ปรับปรุง) · 7 ส่วน · 44 ข้อ</p>
+    <p class="eyebrow">แบบสอบถามนำร่อง ฉบับที่ 2.3 (แก้ตามอาจารย์ 5 ธ.ค. 2569) · 7 ส่วน · 43 ข้อ</p>
     <h1>แบบสอบถามนำร่อง (นอกพื้นที่บุรีรัมย์)</h1>
     <div style="display:flex;gap:6px;flex-wrap:wrap" id="chips"></div>
   </div>
@@ -280,7 +286,7 @@ details.brk[open]{display:grid;gap:8px}
 <script>window.SURVEY_CONFIG = window.SITE_CONFIG;</script>
 <script src="../../assets/auth.js"></script>
 <script src="../../assets/qrcode.js"></script>
-<script src="../../assets/survey-data-v21.js"></script>
+<script src="../../assets/survey-data-v23.js"></script>
 <script src="../../assets/avatar-tpl.js"></script>
 <script src="../../assets/avatar.js"></script>
 <script>window.PILOT_PAGE = true;   // pilot outside Buriram: location items ask province / district / tambon / LGU as free text</script>

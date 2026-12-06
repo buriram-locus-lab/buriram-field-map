@@ -34,7 +34,7 @@
      Part positions come from the data so v2.0 (main page) and v2.1 share this file. */
   const V21 = S.version === "2.1";
   const CJ = S.cjPart != null ? S.cjPart : 3;                                        // part with the candidate pairs
-  const IPCP = PARTS.findIndex(p => p.items.some(i => i.type === "ipc"));           // part with the IPC items
+  const IPCP = PARTS.findIndex(p => p.items.some(i => i.type === "ipc" && i.dim));   // part with the IPC items (v2.3 also uses the same 6-point item type for Y and zPD)
   const LAST = PARTS.length - 1;
   const MINUTES = S.minutes || "30–40", NPAIRS = S.npairs || 5;
   const $ = (s, el = document) => el.querySelector(s);
@@ -211,12 +211,20 @@
           </div>`;
       }
       case "ipc": {
-        const L = [[-3, "ไม่เห็นด้วยอย่างมาก"], [-2, "ไม่เห็นด้วยปานกลาง"], [-1, "ไม่เห็นด้วยเล็กน้อย"], [1, "เห็นด้วยเล็กน้อย"], [2, "เห็นด้วยปานกลาง"], [3, "เห็นด้วยอย่างมาก"]];   // same labels as the paper form and the read-aloud instruction
+        const L = S.ipcLabels || [[-3, "ไม่เห็นด้วยอย่างมาก"], [-2, "ไม่เห็นด้วยปานกลาง"], [-1, "ไม่เห็นด้วยเล็กน้อย"], [1, "เห็นด้วยเล็กน้อย"], [2, "เห็นด้วยปานกลาง"], [3, "เห็นด้วยอย่างมาก"]];   // same labels as the paper form and the read-aloud instruction
         return `<div class="ipc" role="radiogroup">${L.map(([c, t]) => `<label class="ip${c < 0 ? " neg" : " pos"}"><input type="radio" name="q_${it.n}" value="${c}" ${st.ans[it.n] === c ? "checked" : ""}><span>${t}</span></label>`).join("")}</div>`;
       }
     }
     return "";
   }
+  /* v2.3: the one detailed story (item 20). Set B swaps the columns; the statement names the candidates, so its meaning does not change. */
+  function storyCard(c) {
+    const [L, Rt] = st.meta.version === "B" ? [c.B, c.A] : [c.A, c.B];
+    const row = (k, f) => `<tr><th>${k}</th><td>${f(L)}</td><td>${f(Rt)}</td></tr>`;
+    return `<div class="story"><table><thead><tr><th></th><th>ผู้สมัคร ก (พรรค ${esc(L.party)})</th><th>ผู้สมัคร ข (พรรค ${esc(Rt.party)})</th></tr></thead><tbody>
+      ${row("ชื่อ", x => `${esc(x.name)} อายุ ${x.age} ปี`)}${row("อาชีพ", x => esc(x.occ))}${row("ภูมิหลัง", x => esc(x.bg))}${row("สิ่งที่เสนอ", x => withIssue(esc(x.offer)))}${row("ผลที่คาด", x => esc(x.result))}</tbody></table></div>`;
+  }
+  const withIssue = html => st.ans["21"] != null ? html.replace(/“เรื่องของท่าน”/g, `“เรื่องของท่าน” (<b>${esc(issueText())}</b>)`) : html;
   function bagIcon(k) {
     return k === 0
       ? `<svg viewBox="0 0 48 48"><path d="M17 12 L31 12 L27 18 L21 18 Z" fill="currentColor" opacity=".6"/><path d="M21 18 C9 24 8 42 24 42 C40 42 39 24 27 18 Z" fill="currentColor"/><text x="24" y="35" text-anchor="middle" font-size="10" fill="var(--surface)" font-family="IBM Plex Mono">100%</text></svg>`
@@ -236,9 +244,10 @@
     let pre = "";
     if (it.know && (!prev || !prev.know)) pre = `<div class="notice acc know"><b>${esc(it.lead.replace(/\s*\(.*\)$/, ""))}</b><br><span class="small">บางข้อถูก บางข้อไม่ถูก ถ้าไม่แน่ใจตอบว่าไม่ทราบได้ ไม่ใช่การสอบ และระบบจะไม่แสดงเฉลย</span></div>`;
     else if (it.lead && !it.know && (!prev || prev.lead !== it.lead)) pre = `<div class="notice acc know"><b>${esc(it.lead)}</b><br><span class="small">${it.o === undefined ? "" : esc(it.o.map(o => o.c + " " + o.t).join(" · "))}</span></div>`;
-    if (PARTS[IPCP].items[0] === it) pre = `<div class="notice acc"><b>ไม่มีคำตอบถูกหรือผิด</b><br><span class="small">ขอให้บอกก่อนว่าเห็นด้วยหรือไม่เห็นด้วย แล้วบอกว่าเล็กน้อย ปานกลาง หรือมาก ไม่มีตัวเลือกตรงกลาง</span></div>`;
+    if (PARTS[IPCP].items[0] === it) pre = `<div class="notice acc"><b>ไม่มีคำตอบถูกหรือผิด</b><br><span class="small">${esc(S.ipcHow || "ขอให้บอกก่อนว่าเห็นด้วยหรือไม่เห็นด้วย แล้วบอกว่าเล็กน้อย ปานกลาง หรือมาก ไม่มีตัวเลือกตรงกลาง")}</span></div>`;
+    if (it.card) pre += storyCard(it.card);                              // v2.3 item 20: the story comes before its statement
     const hint = it.hint ? `<p class="hint">${esc(it.hint)}</p>` : "";
-    const q = esc(it.q).replace(/\(ตอบได้มากกว่า 1 ข้อ\)/, '<span class="tag">ตอบได้หลายข้อ</span>').replace(/\(เลือก 1 ข้อ\)/, '<span class="tag">เลือก 1 ข้อ</span>');
+    const q = withIssue(esc(it.q)).replace(/\(ตอบได้มากกว่า 1 ข้อ\)/, '<span class="tag">ตอบได้หลายข้อ</span>').replace(/\(เลือก 1 ข้อ\)/, '<span class="tag">เลือก 1 ข้อ</span>');
     return `${pre}<fieldset class="q t-${it.type}" id="q-${it.n}" data-n="${it.n}" ${visible(it) ? "" : "hidden"}><legend class="qh"><span class="qn num">${DN(it.n)}</span><span class="qt">${q}</span></legend>${hint}<div class="qa">${body(it)}</div></fieldset>`;
   }
 
@@ -271,11 +280,11 @@
       <h2>ก่อนเริ่ม</h2>
       <div class="infogrid">
         <div><b>งานวิจัยนี้ศึกษาอะไร</b><p>วิธีที่ผู้มีสิทธิเลือกตั้งในบุรีรัมย์ชั่งน้ำหนักระหว่างผู้สมัครที่ช่วยเหลือเป็นรายครัวเรือน กับผู้สมัครที่เสนอนโยบาย และความเชื่อของแต่ละคนว่าชีวิตถูกกำหนดโดยอะไร</p></div>
-        <div><b>ท่านจะต้องทำอะไร</b><p>ตอบคำถาม 7 ส่วน รวม${V21 ? "การให้คะแนนผู้สมัครสมมติ" : "การเลือกผู้สมัครสมมติ"} ${NPAIRS} คู่ ใช้เวลาประมาณ ${MINUTES} นาที</p></div>
+        <div><b>ท่านจะต้องทำอะไร</b><p>${S.intro ? esc(S.intro) : `ตอบคำถาม 7 ส่วน รวม${V21 ? "การให้คะแนนผู้สมัครสมมติ" : "การเลือกผู้สมัครสมมติ"} ${NPAIRS} คู่`} ใช้เวลาประมาณ ${MINUTES} นาที</p></div>
         <div><b>สิทธิของท่าน</b><p>ไม่ต้องบอกชื่อ ข้ามข้อที่ไม่สบายใจได้ และหยุดได้ทุกเมื่อ แบบสอบถามนี้ไม่ถามว่าท่านเลือกผู้สมัครหรือพรรคใด</p></div>
         <div><b>ข้อมูลของท่าน</b><p>ใช้วิเคราะห์ในภาพรวมเท่านั้น ไม่นำเสนอรายบุคคลหรือรายหมู่บ้าน</p></div>
       </div>
-      ${PILOT_PAGE ? `<div class="notice acc"><b>แบบสอบถามนำร่อง</b><br><span class="small">ใช้ทดสอบความเข้าใจคำถามและเวลาที่ใช้ เก็บนอกพื้นที่บุรีรัมย์ได้ทุกที่ ${V21 ? "ฉบับ 2.1 (ปรับปรุง): 44 ข้อ ให้คะแนนผู้สมัคร 0–100 และความเชื่อ 9 ข้อ ข้อ 3–4 ให้พิมพ์จังหวัด อำเภอ ตำบล และ อปท. เอง" : "คำถามเหมือนฉบับจริงทุกข้อ ยกเว้นข้อ 3–4 ที่ให้พิมพ์จังหวัด อำเภอ ตำบล และ อปท. เอง"} คำตอบไม่นับเป็นข้อมูลวิจัยของบุรีรัมย์</span></div>` : ""}
+      ${PILOT_PAGE ? `<div class="notice acc"><b>แบบสอบถามนำร่อง</b><br><span class="small">ใช้ทดสอบความเข้าใจคำถามและเวลาที่ใช้ เก็บนอกพื้นที่บุรีรัมย์ได้ทุกที่ ${S.pilotNote ? esc(S.pilotNote) : V21 ? "ฉบับ 2.1 (ปรับปรุง): 44 ข้อ ให้คะแนนผู้สมัคร 0–100 และความเชื่อ 9 ข้อ ข้อ 3–4 ให้พิมพ์จังหวัด อำเภอ ตำบล และ อปท. เอง" : "คำถามเหมือนฉบับจริงทุกข้อ ยกเว้นข้อ 3–4 ที่ให้พิมพ์จังหวัด อำเภอ ตำบล และ อปท. เอง"} คำตอบไม่นับเป็นข้อมูลวิจัยของบุรีรัมย์</span></div>` : ""}
       ${DEMO ? `<div class="notice"><b>โหมดตัวอย่าง:</b> หน้านี้ใช้ดูและทดลองแบบสอบถามเท่านั้น ระบบไม่ส่งหรือบันทึกคำตอบใด ๆ การเก็บข้อมูลจริงจะเปิดหลังคณะกรรมการจริยธรรมการวิจัยในมนุษย์ (EC) อนุมัติ</div>` : ""}
       ${!DEMO ? `<div class="notice ${isPilot() || PHASE === "pilot" ? "acc" : isTestRun() ? "" : "ok"}" id="phasebox">${phaseNote()}</div>` : ""}
       ${INV ? `<div class="notice acc" id="invbox">กำลังตรวจ QR…</div>` : ""}
@@ -475,7 +484,7 @@
 
   function renderPart() {
     const P = PARTS[st.part];
-    const intro = st.part === 1 ? `<p class="lead">“ครัวเรือน” ในส่วนนี้ หมายถึงคนที่อาศัยและกินอยู่ร่วมกับท่านเป็นประจำ ถ้าท่านไปทำงานหรือเรียนที่อื่น ให้นึกถึงครัวเรือนที่บ้านในพื้นที่นี้</p>` : st.part === 6 ? `<p class="lead">ส่วนสุดท้ายเป็นคำถามเกี่ยวกับชุมชนของท่านโดยทั่วไป ไม่ใช่เรื่องของตัวท่าน ไม่ต้องระบุชื่อบุคคลใด</p>` : st.part === 4 ? `<p class="lead">ส่วนนี้อยู่หลังการเลือกผู้สมัครโดยเจตนา เพื่อไม่ให้คำถามเรื่องความเสี่ยงชี้นำการเลือก</p>` : "";
+    const intro = P.intro ? `<p class="lead">${esc(P.intro)}</p>` : st.part === 1 ? `<p class="lead">“ครัวเรือน” ในส่วนนี้ หมายถึงคนที่อาศัยและกินอยู่ร่วมกับท่านเป็นประจำ ถ้าท่านไปทำงานหรือเรียนที่อื่น ให้นึกถึงครัวเรือนที่บ้านในพื้นที่นี้</p>` : st.part === 6 ? `<p class="lead">ส่วนสุดท้ายเป็นคำถามเกี่ยวกับชุมชนของท่านโดยทั่วไป ไม่ใช่เรื่องของตัวท่าน ไม่ต้องระบุชื่อบุคคลใด</p>` : st.part === 4 ? `<p class="lead">ส่วนนี้อยู่หลังการเลือกผู้สมัครโดยเจตนา เพื่อไม่ให้คำถามเรื่องความเสี่ยงชี้นำการเลือก</p>` : "";
     let html = partHead(st.part, intro) + `<form class="panel" novalidate>`;
     const items = P.items;
     items.forEach((it, k) => html += itemHTML(it, items[k - 1]));
