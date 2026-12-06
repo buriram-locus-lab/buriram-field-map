@@ -1102,10 +1102,12 @@ async function pullProgress(){
   const s=Auth.get(); if(!s||s.demo){ if(!db) setSync("off","เข้าสู่ระบบเพื่อดูจำนวนที่เก็บแล้ว"); return; }
   const j=await Auth.api("progress");
   if(!j.ok){ if(!db) setSync("off", j.offline?"ออฟไลน์ · ตัวเลขยังไม่อัปเดต":(j.error||"ดึงจำนวนที่เก็บไม่ได้")); return; }
-  const src=(window.SITE_CONFIG&&window.SITE_CONFIG.test)?j.test:j.real; remote={};
+  // count only questionnaire v2.3: an older back end (before the 6 Dec 2569 deployment) counts every version, so its numbers are ignored
+  const v23 = j.instrument==="v2.3";
+  const src=!v23?{}:(window.SITE_CONFIG&&window.SITE_CONFIG.test)?j.test:j.real; remote={};
   Object.entries(src||{}).forEach(([code,a])=>{ const n=LCODE[code]; if(n) remote[n]=a.slice(0,4); });
   dbReady=true; const T=Object.values(src||{}).reduce((s,a)=>s+a.reduce((x,y)=>x+y,0),0);
-  const t=new Date(j.at||Date.now()); setSync("on",`เก็บแล้ว ${fmt(T)} ชุด (ฉบับ 2.3)${window.SITE_CONFIG&&window.SITE_CONFIG.test?" (ข้อมูลทดสอบ)":""} · อัปเดต ${t.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})}`);
+  const t=new Date(j.at||Date.now()); if(!v23) setSync("off","ยังไม่นับ: หลังบ้านยังเป็นรุ่นเก่า (deploy Code.gs ใหม่แล้วตัวนับจะเริ่มนับฉบับ 2.3)"); else setSync("on",`เก็บแล้ว ${fmt(T)} ชุด (ฉบับ 2.3)${window.SITE_CONFIG&&window.SITE_CONFIG.test?" (ข้อมูลทดสอบ)":""} · อัปเดต ${t.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})}`);
   refresh(); if(here) wherePanel();
 }
 function startProgress(){ clearInterval(remoteTimer); pullProgress(); remoteTimer=setInterval(()=>{ if(!document.hidden) pullProgress(); },90000); }

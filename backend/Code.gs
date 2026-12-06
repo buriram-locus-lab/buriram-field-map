@@ -175,7 +175,7 @@ function apiProgress_(b) {
     var cell = quotaCell(m[1] === "Z" ? "Z" : "O", si >= 0 ? +r[si] : 0);
     a[cell >= 0 ? cell : 4]++;
   });
-  return { real: real, test: test, accept: phase_() === "live", phase: phase_(), at: new Date().toISOString() };
+  return { real: real, test: test, instrument: COUNT_INSTRUMENT, accept: phase_() === "live", phase: phase_(), at: new Date().toISOString() };
 }
 
 /* ---------------- team calendar: who is free on which day (any signed-in account) ----------------
