@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>แบบสอบถาม · Econ Socio-Lab</title>
-<meta name="description" content="แบบสอบถามฉบับที่ 2.0 สำหรับเก็บข้อมูลต่อหน้าผู้เก็บข้อมูล">
+<meta name="description" content="แบบสอบถามฉบับที่ 2.3 สำหรับเก็บข้อมูลจริง 4 อำเภอ จังหวัดบุรีรัมย์">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -177,6 +177,12 @@ mark.df{color:inherit;background:linear-gradient(transparent 52%,#fde58a 52%,#fd
 .stamp{position:absolute;top:12px;right:12px;font-family:var(--f-display);font-weight:700;font-size:.8rem;color:var(--accent);border:2px solid var(--accent);border-radius:8px;padding:2px 8px;transform:rotate(8deg) scale(1.8);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
 .cand.picked .stamp{opacity:1;transform:rotate(8deg) scale(1)}
 @media (max-width:700px){.pair{grid-template-columns:1fr}.vs{justify-self:center}.av{width:88px}.cand.r{animation-name:inL}}
+/* v2.3: the one detailed candidate story (item 20) */
+.story{margin:2px 0 12px;overflow-x:auto}
+.story table{width:100%;border-collapse:collapse;font-size:.9rem;line-height:1.45}
+.story th,.story td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.story thead th{background:var(--sunk);font-weight:600}
+.story tbody th{width:5.5em;color:var(--muted);font-weight:500;white-space:nowrap}
 
 /* result */
 .result{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:20px;align-items:center}
@@ -261,7 +267,7 @@ details.brk[open]{display:grid;gap:8px}
 <nav class="site-nav" aria-label="เมนูหลัก"><div class="wrap"><a class="brand" href="../"><img class="logo" src="../assets/logo.svg" alt="" width="33" height="22">Econ Socio-Lab</a><ul><li><a class="nl" href="../#intro">บทนำ</a></li><li><a class="nl" href="../#lit">วรรณกรรม</a></li><li><a class="nl" href="../#method">ระเบียบวิธี</a></li><li><a class="nl" href="../codes/">บัตรรหัส</a></li><li><a class="nl cta" href="../survey/" aria-current="page">แบบสอบถาม</a></li><li><a class="nl" href="../admin/">เข้าสู่ระบบ</a></li></ul></div></nav>
 <main class="wrap">
   <div class="top">
-    <p class="eyebrow">แบบสอบถาม ฉบับที่ 2.0 · 7 ส่วน · 76 ข้อ</p>
+    <p class="eyebrow">แบบสอบถาม ฉบับที่ 2.3 · 7 ส่วน · 43 ข้อ</p>
     <h1>แบบสอบถามผู้มีสิทธิเลือกตั้ง 4 อำเภอ จังหวัดบุรีรัมย์</h1>
     <div style="display:flex;gap:6px;flex-wrap:wrap" id="chips"></div>
   </div>
@@ -271,7 +277,7 @@ details.brk[open]{display:grid;gap:8px}
 <script>window.SURVEY_CONFIG = window.SITE_CONFIG;</script>
 <script src="../assets/auth.js"></script>
 <script src="../assets/qrcode.js"></script>
-<script src="../assets/survey-data.js"></script>
+<script src="../assets/survey-data-v23.js"></script>
 <script src="../assets/avatar-tpl.js"></script>
 <script src="../assets/avatar.js"></script>
 <script src="../assets/survey.js"></script>

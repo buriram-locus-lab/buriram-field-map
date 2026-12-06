@@ -1,4 +1,4 @@
-/* Web survey. Main page: questionnaire v2.0 (IPC 24 items, 76 printed items). Pilot page: v2.1 (44 items, IPC 9, pairs rated 0–100). Demo mode saves nothing; pilot and live post one JSON record to CONFIG.endpoint.
+/* Web survey. Main page: questionnaire v2.3 (43 items) from 6 Dec 2569, real collection in 4 districts; the pilot page now redirects here. Older v2.0 / v2.1 code paths kept for their data. Demo mode saves nothing; pilot and live post one JSON record to CONFIG.endpoint.
    No EC review: undergraduate thesis, not for publication, collected on the advisor's instruction (18 Nov 2569).
    Every form is completed in front of a collector: read aloud (1), keyed from paper (0), or on the respondent's phone from a collector's QR (3).
    Remote online answering (mode 2) is closed. Knowledge items 29–33 carry no answer key here: scoring happens only in analysis.
@@ -307,7 +307,7 @@
       <div class="nav"><span></span><button class="btn primary" id="start">เริ่มตอบ</button></div>
       ${!DEMO && !INV && !SELF ? `<form class="phasecode" id="phaseform" autocomplete="off"><label class="fld"><span class="small muted">รหัสเปลี่ยนโหมด <em>(สำหรับผู้วิจัย)</em></span>
         <span class="inrow"><input class="txt short" id="phasecode" name="phasecode" autocapitalize="off" spellcheck="false" aria-describedby="phasehelp"><button class="btn ghost small" type="submit">ใช้รหัส</button></span></label>
-        <p class="small muted" id="phasehelp">pilot = เปิดเก็บข้อมูลนำร่อง · begin = เปิดเก็บข้อมูลจริง · test = กลับเป็นโหมดทดสอบ ต้องเข้าสู่ระบบด้วยบัญชีผู้ดูแล</p><div id="phaseconfirm"></div></form>` : ""}
+        <p class="small muted" id="phasehelp">begin = เปิดเก็บข้อมูลจริง · test = กลับเป็นโหมดทดสอบ ต้องเข้าสู่ระบบด้วยบัญชีผู้ดูแล</p><div id="phaseconfirm"></div></form>` : ""}
     </section>`;
     app.onchange = e => {
       const t = e.target;
@@ -322,7 +322,7 @@
     const pf = $("#phaseform"); if (pf) pf.onsubmit = e => { e.preventDefault(); phaseCode($("#phasecode").value); };
     if (!whoSub) { whoSub = true; Auth.onChange(() => { if (st.screen === "intro") renderWho(); }); }
     $("#start").onclick = () => {
-      if (!DEMO && !PILOT_PAGE && PHASE === "pilot") { toast("ช่วงนำร่อง ใช้หน้าแบบสอบถามนำร่องแทน"); return; }
+      if (!DEMO && !PILOT_PAGE && PHASE === "pilot") { toast("ระบบยังอยู่ในโหมดนำร่อง ผู้ดูแลต้องพิมพ์รหัส begin ก่อน"); return; }
       if (!DEMO && PILOT_PAGE && PHASE === "live") { toast("ระบบเปิดเก็บข้อมูลจริงแล้ว หน้านำร่องปิดรับคำตอบ"); return; }
       if (SELF) {
         if (!DEMO && PHASE === "live") { toast("ปิดรับคำตอบแบบนำร่องแล้ว ขอบคุณที่สนใจ"); return; }
@@ -974,7 +974,7 @@
       if (PHASE === "test") return `<b>${PH_LABEL.test}</b><br><span class="small">ระบบยังไม่เปิดช่วงนำร่อง คำตอบจากหน้านี้จะบันทึกเป็นข้อมูลทดสอบ ผู้ดูแลต้องพิมพ์รหัส pilot ก่อนลงพื้นที่</span>`;
       return `<b>ระบบเปิดเก็บข้อมูลจริงอยู่</b><br><span class="small">หน้านำร่องส่งคำตอบไม่ได้ในช่วงนี้</span>`;
     }
-    if (PHASE === "pilot") return `<b>ตอนนี้เป็นช่วงนำร่อง</b><br><span class="small">ใช้แบบสอบถามนำร่องที่ <a href="${PILOT_URL}">${esc(PILOT_URL)}</a> หน้านี้ (บุรีรัมย์) ยังไม่เปิดรับคำตอบ</span>`;
+    if (PHASE === "pilot") return `<b>ระบบยังอยู่ในโหมดนำร่อง</b><br><span class="small">ปิดหน้านำร่องแล้ว ผู้ดูแลเข้าสู่ระบบแล้วพิมพ์รหัส begin ด้านล่างเพื่อเปิดเก็บข้อมูลจริง ระหว่างนี้หน้านี้ส่งคำตอบไม่ได้</span>`;
     if (isTestRun()) return `<b>${PH_LABEL.test}</b><br><span class="small">ทุกชุดบันทึกเป็นข้อมูลทดสอบ ไม่นับเป็นข้อมูลวิจัย</span>`;
     return `<b>${PH_LABEL.live}</b><br><span class="small">คำตอบนับเป็นข้อมูลวิจัย</span>`;
   }
@@ -988,7 +988,7 @@
   }
   function phaseCode(raw) {
     const box = $("#phaseconfirm"), code = String(raw || "").trim().toLowerCase();
-    const to = { pilot: "pilot", begin: "live", test: "test" }[code];
+    const to = { begin: "live", test: "test" }[code];                 // pilot closed 6 Dec 2569
     if (!to) { box.innerHTML = `<p class="small err" role="alert">รหัสไม่ถูกต้อง</p>`; return; }
     const se = Auth.get();
     if (!se || se.demo || se.user.role !== "admin") { box.innerHTML = `<p class="small err" role="alert">ต้องเข้าสู่ระบบด้วยบัญชีผู้ดูแล (admin) ก่อนจึงจะเปลี่ยนโหมดได้</p>`; return; }
