@@ -15,6 +15,15 @@
 .site-nav .brand i b{width:7px;height:7px;border-radius:2px;display:block}
 .site-nav ul{display:flex;gap:2px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:none}
 .site-nav ul::-webkit-scrollbar{display:none}
+/* account menu (auth.js puts it on <body>); this page does not load site.css, so the menu needs its own rules or it renders unstyled at the bottom of the page */
+.me-menu{position:fixed;z-index:1000;background:#fff;border:1px solid #c9c6be;border-radius:16px;box-shadow:0 14px 40px rgba(29,27,25,.16);padding:6px;display:grid;gap:2px;font-family:"IBM Plex Sans Thai",Tahoma,sans-serif}
+.me-menu .mm-who{display:grid;padding:8px 10px 10px;border-bottom:1px solid #e4e2dc;margin-bottom:4px;line-height:1.35}
+.me-menu .mm-who span{font-size:.8rem;color:#6b665e;font-family:"IBM Plex Mono",monospace}
+.me-menu a,.me-menu button{appearance:none;border:0;background:none;font:inherit;text-align:left;color:#1d1b19;text-decoration:none;display:grid;gap:0;padding:8px 10px;border-radius:10px;cursor:pointer;line-height:1.35}
+.me-menu a span{font-size:.8rem;color:#6b665e}
+.me-menu a:hover,.me-menu a:focus-visible,.me-menu button:hover,.me-menu button:focus-visible{background:#efede8;outline:none}
+.me-menu a[aria-current="page"] b::after{content:" ·  หน้านี้";font-weight:400;font-size:.8rem;color:#6b665e}
+.me-menu [data-out]{color:#b3261e;border-top:1px solid #e4e2dc;border-radius:0 0 10px 10px;margin-top:4px}
 .site-nav a.nl{display:block;padding:7px 11px;border-radius:999px;color:#6b6560;text-decoration:none;font-size:.9rem;white-space:nowrap}
 .site-nav a.nl:hover{color:#1d1b19;background:#efeee9}
 .site-nav a.nl[aria-current="page"]{color:#1d1b19;font-weight:600}
@@ -1104,10 +1113,13 @@ async function pullProgress(){
   if(!j.ok){ if(!db) setSync("off", j.offline?"ออฟไลน์ · ตัวเลขยังไม่อัปเดต":(j.error||"ดึงจำนวนที่เก็บไม่ได้")); return; }
   // count only questionnaire v2.3: an older back end (before the 6 Dec 2569 deployment) counts every version, so its numbers are ignored
   const v23 = j.instrument==="v2.3";
-  const src=!v23?{}:(window.SITE_CONFIG&&window.SITE_CONFIG.test)?j.test:j.real; remote={};
+  // which rows to count follows the server's phase (set with the codes begin / test on the survey page), not assets/config.js,
+  // which still says test:true: before this fix the page showed the test counts while real collection was running
+  const isTest = j.phase ? j.phase!=="live" : !!(window.SITE_CONFIG&&window.SITE_CONFIG.test);
+  const src=!v23?{}:isTest?j.test:j.real; remote={};
   Object.entries(src||{}).forEach(([code,a])=>{ const n=LCODE[code]; if(n) remote[n]=a.slice(0,4); });
   dbReady=true; const T=Object.values(src||{}).reduce((s,a)=>s+a.reduce((x,y)=>x+y,0),0);
-  const t=new Date(j.at||Date.now()); if(!v23) setSync("off","ยังไม่นับ: หลังบ้านยังเป็นรุ่นเก่า (deploy Code.gs ใหม่แล้วตัวนับจะเริ่มนับฉบับ 2.3)"); else setSync("on",`เก็บแล้ว ${fmt(T)} ชุด (ฉบับ 2.3)${window.SITE_CONFIG&&window.SITE_CONFIG.test?" (ข้อมูลทดสอบ)":""} · อัปเดต ${t.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})}`);
+  const t=new Date(j.at||Date.now()); if(!v23) setSync("off","ยังไม่นับ: หลังบ้านยังเป็นรุ่นเก่า (deploy Code.gs ใหม่แล้วตัวนับจะเริ่มนับฉบับ 2.3)"); else setSync("on",`เก็บแล้ว ${fmt(T)} ชุด (ฉบับ 2.3)${isTest?" (ข้อมูลทดสอบ · ระบบยังไม่ได้เปิดเก็บจริงด้วยรหัส begin)":""} · อัปเดต ${t.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})}`);
   refresh(); if(here) wherePanel();
 }
 function startProgress(){ clearInterval(remoteTimer); pullProgress(); remoteTimer=setInterval(()=>{ if(!document.hidden) pullProgress(); },90000); }
