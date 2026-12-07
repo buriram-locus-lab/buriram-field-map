@@ -177,6 +177,11 @@ mark.df{color:inherit;background:linear-gradient(transparent 52%,#fde58a 52%,#fd
 .stamp{position:absolute;top:12px;right:12px;font-family:var(--f-display);font-weight:700;font-size:.8rem;color:var(--accent);border:2px solid var(--accent);border-radius:8px;padding:2px 8px;transform:rotate(8deg) scale(1.8);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
 .cand.picked .stamp{opacity:1;transform:rotate(8deg) scale(1)}
 @media (max-width:700px){.pair{grid-template-columns:1fr}.vs{justify-self:center}.av{width:88px}.cand.r{animation-name:inL}}
+/* v2.3 items 21–25: two candidates side by side, then the fixed statement */
+.vs{display:grid;gap:6px;margin:4px 0 10px}
+.vs>div{display:grid;grid-template-columns:5.5em 1fr;gap:8px;align-items:baseline;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper,#fff)}
+.vs b{white-space:nowrap}
+.vsq{margin:0 0 8px}
 /* v2.3: the one detailed candidate story (item 20) */
 .story{margin:2px 0 12px;overflow-x:auto}
 .story table{width:100%;border-collapse:collapse;font-size:.9rem;line-height:1.45}

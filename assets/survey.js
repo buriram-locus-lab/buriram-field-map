@@ -246,7 +246,8 @@
     else if (it.lead && !it.know && (!prev || prev.lead !== it.lead)) pre = `<div class="notice acc know"><b>${esc(it.lead)}</b><br><span class="small">${it.o === undefined ? "" : esc(it.o.map(o => o.c + " " + o.t).join(" · "))}</span></div>`;
     if (PARTS[IPCP].items[0] === it) pre = `<div class="notice acc"><b>ไม่มีคำตอบถูกหรือผิด</b><br><span class="small">${esc(S.ipcHow || "ขอให้บอกก่อนว่าเห็นด้วยหรือไม่เห็นด้วย แล้วบอกว่าเล็กน้อย ปานกลาง หรือมาก ไม่มีตัวเลือกตรงกลาง")}</span></div>`;
     if (it.card) pre += storyCard(it.card);                              // v2.3 item 20: the story comes before its statement
-    const hint = it.hint ? `<p class="hint">${esc(it.hint)}</p>` : "";
+    let hint = it.hint ? `<p class="hint">${esc(it.hint)}</p>` : "";
+    if (it.vs) hint += `<div class="vs"><div><b>ผู้สมัคร ก</b><span>${withIssue(esc(it.vs.a))}</span></div><div><b>ผู้สมัคร ข</b><span>${withIssue(esc(it.vs.b))}</span></div></div><p class="vsq"><b>ท่านจะเลือกผู้สมัคร ก มากกว่าผู้สมัคร ข</b> ท่านเห็นด้วยเพียงใด</p>`;   // v2.3 items 21–25
     const q = withIssue(esc(it.q)).replace(/\(ตอบได้มากกว่า 1 ข้อ\)/, '<span class="tag">ตอบได้หลายข้อ</span>').replace(/\(เลือก 1 ข้อ\)/, '<span class="tag">เลือก 1 ข้อ</span>');
     return `${pre}<fieldset class="q t-${it.type}" id="q-${it.n}" data-n="${it.n}" ${visible(it) ? "" : "hidden"}><legend class="qh"><span class="qn num">${DN(it.n)}</span><span class="qt">${q}</span></legend>${hint}<div class="qa">${body(it)}</div></fieldset>`;
   }
