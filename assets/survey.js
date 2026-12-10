@@ -17,7 +17,8 @@
   const PILOT_URL = new URL(PILOT_PAGE ? "./" : "pilot/", location.href).href.split("?")[0];
   /* Pilot only: a shareable link (?self=1) the respondent completes alone, with no collector (mode 2). The server takes these only while
      the system is in pilot and files them under collector number 9, which no field collector uses. */
-  const SELF = PILOT_PAGE && new URLSearchParams(location.search).get("self") === "1";
+  // self-answer screen: the old pilot link, or the try-out link survey/?demo=1 (demo mode, nothing sent) for checking wording with friends
+  const SELF = (PILOT_PAGE && new URLSearchParams(location.search).get("self") === "1") || (DEMO && new URLSearchParams(location.search).get("demo") === "1");
   const SELF_URL = PILOT_URL + "?self=1", SELF_ENUM = 9;
   const PH_LABEL = { test: "โหมดทดสอบระบบ", pilot: "โหมดนำร่อง (ขั้น 1.2 · นอกพื้นที่บุรีรัมย์)", live: "เก็บข้อมูลจริง (ขั้น 1.3)" };
   const store = {

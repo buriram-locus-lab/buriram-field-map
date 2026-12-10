@@ -279,7 +279,8 @@ details.brk[open]{display:grid;gap:8px}
   <div id="app" aria-live="polite"></div>
 </main>
 <script src="../assets/config.js"></script>
-<script>window.SURVEY_CONFIG = window.SITE_CONFIG;</script>
+<script>/* ?demo=1 = try-out link for checking wording: demo mode, nothing is sent or saved */
+window.SURVEY_CONFIG = /[?&]demo=1\b/.test(location.search) ? { live: false, endpoint: "" } : window.SITE_CONFIG;</script>
 <script src="../assets/auth.js"></script>
 <script src="../assets/qrcode.js"></script>
 <script src="../assets/survey-data-v23.js"></script>
