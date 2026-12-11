@@ -225,7 +225,8 @@
     return `<div class="story"><table><thead><tr><th></th><th>ผู้สมัคร ก (พรรค ${esc(L.party)})</th><th>ผู้สมัคร ข (พรรค ${esc(Rt.party)})</th></tr></thead><tbody>
       ${row("ชื่อ", x => `${esc(x.name)} อายุ ${x.age} ปี`)}${row("อาชีพ", x => esc(x.occ))}${row("ภูมิหลัง", x => esc(x.bg))}${row("สิ่งที่เสนอ", x => withIssue(esc(x.offer)))}${row("ผลที่คาด", x => esc(x.result))}</tbody></table></div>`;
   }
-  const withIssue = html => st.ans["21"] != null ? html.replace(/“เรื่องของท่าน”/g, `“เรื่องของท่าน” (<b>${esc(issueText())}</b>)`) : html;
+  // “เรื่องของท่าน” in an item = the problem chosen in item 19 (data key "21"); shown as that text alone, in bold
+  const withIssue = html => html.replace(/“เรื่องของท่าน”/g, st.ans["21"] != null ? `<b>${esc(issueText())}</b>` : "เรื่องที่ท่านเลือกในข้อ 19");
   function bagIcon(k) {
     return k === 0
       ? `<svg viewBox="0 0 48 48"><path d="M17 12 L31 12 L27 18 L21 18 Z" fill="currentColor" opacity=".6"/><path d="M21 18 C9 24 8 42 24 42 C40 42 39 24 27 18 Z" fill="currentColor"/><text x="24" y="35" text-anchor="middle" font-size="10" fill="var(--surface)" font-family="IBM Plex Mono">100%</text></svg>`
