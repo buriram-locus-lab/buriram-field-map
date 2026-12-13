@@ -411,14 +411,16 @@ dialog pre{font-family:var(--f-mono);font-size:.76rem;background:var(--sunk);bor
     ["att_netfamily", "ข้อ 23 ฉบับ 2.4: ครอบครัวการเมืองท้องถิ่น", "1–6"],
     ["att_policy", "ข้อ 24 ฉบับ 2.4: นโยบายทั้งเขต (ค่าดิบ)", "1–6 · สูง = เอนนโยบาย"], ["att_policy_r", "ข้อ 24 กลับคะแนน", "7 − att_policy"],
     ["att_certain", "ข้อ 25 ฉบับ 2.4: สัญญาเฉพาะเรื่องที่ทำได้แน่นอน", "1–6"],
-    ["att_net", "ดัชนีทัศนคติ (ฉบับ 2.4)", "ค่าเฉลี่ย 21, 22r, 23, 24r, 25 · 1–6"], ["acq_idx", "ดัชนีการตอบเห็นด้วยทุกข้อ (ฉบับ 2.4)", "ค่าเฉลี่ยข้อ 21–25 ไม่กลับคะแนน · 1–6"],
+    ["att_net", "ดัชนีทัศนคติ (ฉบับ 2.4)", "ค่าเฉลี่ย 21, 22r, 23, 24r, 25 · 1–6"], ["acq_idx", "ดัชนีการตอบเห็นด้วยทุกข้อ (ตัวควบคุม)", "ค่าเฉลี่ยข้อ 21–25 ไม่กลับคะแนน · 1–6 · ฉบับ 2.3 คิดจากข้อ 21–25 ของฉบับนั้น (ข้อความเปรียบเทียบ ก/ข) ให้ใช้คู่กับ v23"],
     ["v23_y2 … v23_y6", "ข้อ 21–25 ฉบับ 2.3 (ค่าดิบ 1–6 ข้อความเปรียบเทียบ ก/ข)", "ถ้อยคำต่างจากฉบับ 2.4 ห้ามรวมกับ att_* โดยตรง"],
     ["risk1 … risk3", "ข้อ 26–28", "1 ได้เงินแน่นอน · 2 ลุ้นครึ่งต่อครึ่ง"], ["riskav", "จำนวนครั้งที่เลือกเงินแน่นอน", "0–3"],
     ["ipc_i29 … ipc_c38", "ข้อ 29–38 รายข้อ", "1–6 (เก็บเดิมเป็น −3..+3)"], ["ipc_I, ipc_P, ipc_C", "ผลรวม 3 ข้อต่อด้าน (Levenson)", "−9 ถึง +9"],
     ["zI, zP, zC", "ค่ามาตรฐานของ ipc_I, ipc_P, ipc_C", "คำนวณจากแถวในไฟล์นี้"],
     ["zpd1 … zpd3", "ข้อ 39–41", "1–6"], ["zpd_mean", "การพึ่งพาทางการเมือง", "ค่าเฉลี่ย 1–6"], ["zPD", "ค่ามาตรฐานของ zpd_mean", ""],
     ["phase2", "ยินดีให้สัมภาษณ์ระยะที่ 2 (ข้อ 42)", "1 ยินดี · 2 ไม่สะดวก (เบอร์โทรอยู่ไฟล์แยก)"],
-    ["note_present, note_uneasy, note_group, note_interrupt", "บันทึกผู้เก็บ (ข้อ 43 ก–ง)", "1 ใช่ · 2 ไม่ใช่"],
+    ["note_present", "ข้อ 43ก ระหว่างตอบมีใครอยู่ด้วย (ตอบได้หลายข้อ)", "รหัสคั่นด้วย ; · 1 ไม่มี · 2 ครอบครัว · 3 เพื่อนบ้าน · 4 ผู้ใหญ่บ้านหรือผู้นำชุมชน · 5 ผู้มีบทบาททางการเมืองหรือหัวคะแนน · 6 ผู้ตอบคนอื่นในกลุ่ม · 7 อื่น ๆ"],
+    ["present_other", "มีคนอื่นอยู่ด้วยระหว่างตอบ", "1 = ข้อ 43ก มีรหัส 2–7"], ["present_leader", "มีผู้นำชุมชนหรือผู้มีบทบาททางการเมืองอยู่ด้วย", "1 = ข้อ 43ก มีรหัส 4 หรือ 5"],
+    ["note_uneasy", "ข้อ 43ข ผู้ตอบดูไม่สบายใจกับคำถามการเมือง", "1 ไม่ · 2 บ้าง · 3 มาก"], ["note_group", "ข้อ 43ค (ตอบเป็นกลุ่ม) คุยหรือดูคำตอบกัน", "1 ไม่มี · 2 เล็กน้อย · 3 ชัดเจน"], ["note_interrupt", "ข้อ 43ง ถูกขัดจังหวะหรือหยุดกลางคัน", "1 ไม่ · 2 ใช่"],
     ["attn_pass", "ผ่านข้อตรวจความตั้งใจ (ข้อ 34 ตอบค่อนข้างเห็นด้วย)", "1/0"],
     ["fast", "ตอบเร็วผิดปกติ (น้อยกว่า 5 นาที)", "1/0"], ["dup_flag", "ระบบติดธงอาจตอบซ้ำ", "1/0"],
     ["keep_main", "ใช้ในการวิเคราะห์หลัก", "1 = attn_pass 1 และ fast 0 และ dup_flag 0"]
@@ -459,12 +461,13 @@ dialog pre{font-family:var(--f-mono);font-size:.76rem;background:var(--sunk);bor
       var full = a.every(function (x) { return x !== null; });
       o.att_net = full ? r2(avg([a[0], 7 - a[1], a[2], 7 - a[3], a[4]])) : null; o.acq_idx = full ? r2(avg(a)) : null;
       ["qY2", "qY3", "qY4", "qY5", "qY6"].forEach(function (n, k) { o["v23_y" + (k + 2)] = v24 ? null : six(r, n); });
+      if (!v24) { var y5 = [o.v23_y2, o.v23_y3, o.v23_y4, o.v23_y5, o.v23_y6]; o.acq_idx = y5.every(function (x) { return x !== null; }) ? r2(avg(y5)) : null; }   // v2.3: same idea from its items 21–25 (2 network-side, 3 policy-side statements)
       o.risk1 = num(r, "q46"); o.risk2 = num(r, "q47"); o.risk3 = num(r, "q48");
       o.riskav = [o.risk1, o.risk2, o.risk3].every(function (x) { return x !== null; }) ? [o.risk1, o.risk2, o.risk3].filter(function (x) { return x === 1; }).length : null;
       IPC.forEach(function (p) { o[p[1]] = six(r, p[0]); });
       o.ipc_I = num(r, "ipc_I"); o.ipc_P = num(r, "ipc_P"); o.ipc_C = num(r, "ipc_C");
       o.zpd1 = six(r, "q59"); o.zpd2 = six(r, "q60"); o.zpd3 = six(r, "q61"); o.zpd_mean = r2(avg([o.zpd1, o.zpd2, o.zpd3]));
-      o.phase2 = num(r, "q63"); o.note_present = num(r, "q64a"); o.note_uneasy = num(r, "q64b"); o.note_group = num(r, "q64c"); o.note_interrupt = num(r, "q64d");
+      o.phase2 = num(r, "q63"); o.note_present = g(r, "q64a"); o.present_other = has(r, "q64a", [2, 3, 4, 5, 6, 7]); o.present_leader = has(r, "q64a", [4, 5]); o.note_uneasy = num(r, "q64b"); o.note_group = num(r, "q64c"); o.note_interrupt = num(r, "q64d");
       var at = num(r, "qATT"); o.attn_pass = at === null ? null : (at === 1 ? 1 : 0);
       o.fast = num(r, "seconds") === null ? null : (num(r, "seconds") < 300 ? 1 : 0); o.dup_flag = g(r, "flag") ? 1 : 0;
       o.keep_main = o.attn_pass === 1 && o.fast === 0 && o.dup_flag === 0 ? 1 : 0;
@@ -487,7 +490,7 @@ dialog pre{font-family:var(--f-mono);font-size:.76rem;background:var(--sunk);bor
       '<div class="tools"><button class="btn ghost" data-w="pilot" data-v23="1">คำตอบนำร่อง ฉบับ 2.3 (pilot_v23.csv)</button></div><p class="small muted" style="margin-top:-6px">เฉพาะชุดที่ตอบด้วยฉบับ 2.3 ชื่อคอลัมน์ตามเลขข้อ (i20_y1_story …) ข้อความเห็นเก็บเป็น −3 ถึง +3 · มี Y_Net (ข้อ 20–25 แปลงเป็น 1–6 กลับคะแนนข้อ 22, 24, 25 รวม 6–36) zPD_mean (1–6) RiskAvScore (0–3) และ AttnPass (ข้อ 34) · IPC ต่อด้านเป็นผลรวม 3 ข้อ (−9 ถึง +9)</p>' +
       '<div class="tools"><button class="btn ghost" data-w="pilot" data-v21="1">คำตอบนำร่อง ฉบับ 2.1 (pilot_v21.csv)</button></div><p class="small muted" style="margin-top:-6px">เฉพาะชุดที่ตอบด้วยแบบสอบถามฉบับ 2.1 ชื่อคอลัมน์ตามเลขข้อที่พิมพ์ (i19_issue, i21_pref1_net …) มี PrefNet (เฉลี่ยข้อ 21, 23, 25) และ AttnPass (ข้อ 35) คะแนนคู่ผู้สมัครกลับให้แล้ว 100 = เอนไปทางตัวเลือกที่สนใจ · IPC ต่อด้านเป็นผลรวม 3 ข้อ (−9 ถึง +9)</p>' +
       '<div class="tools"><button class="btn ghost" data-w="pilot">คำตอบนำร่องทั้งหมด (pilot.csv)</button><button class="btn ghost" data-w="pilot_conjoint">คู่ผู้สมัคร นำร่อง (pilot_conjoint.csv)</button></div>' +
-      '<p class="small muted">คอลัมน์: code, rid (เลขอ้างอิงฟอร์ม), collector, received, test, flag, started, finished, seconds, mode (0 กระดาษ · 1 อ่านให้ฟัง · 3 QR · 2 ตอบเองออนไลน์ (ลิงก์ survey/?online=1 เปิด 13 ธ.ค. 2569 รหัสหลักผู้เก็บเป็น 9)), venue, enumerator, version, order, gsize, gcode, q1 … q64 ตามเลขภายในของแบบสอบถาม (คอลัมน์ qL1–qL24 คือ IPC ข้อ 1–24 ของ Levenson = ข้อ 47–70 ในฉบับ 2.0) (q1m เดือนเกิด, q8b อาชีพรอง, q12b ช่วงรายได้, q64a–q64d บันทึกผู้เก็บ), ipc_I, ipc_P, ipc_C (0–48 ต่อด้าน จุดกึ่งกลาง 24 · ชุดฉบับ 1.9 ที่บันทึกก่อน 18 พ.ย. 2569 เป็น 0–18)</p></div>';
+      '<p class="small muted">คอลัมน์: code, rid (เลขอ้างอิงฟอร์ม), collector, received, test, flag, started, finished, seconds, mode (0 กระดาษ · 1 อ่านให้ฟัง · 3 QR · 2 ตอบเองออนไลน์ (ลิงก์ survey/?online=1 เปิด 13 ธ.ค. 2569 รหัสหลักผู้เก็บเป็น 9)), venue, enumerator, version, order, gsize, gcode, q1 … q64 ตามเลขภายในของแบบสอบถาม (คอลัมน์ qL1–qL24 คือ IPC ข้อ 1–24 ของ Levenson = ข้อ 47–70 ในฉบับ 2.0) (q1m เดือนเกิด, q8b อาชีพรอง, q12b ช่วงรายได้, q64a–q64d บันทึกผู้เก็บ), ipc_I, ipc_P, ipc_C (ฉบับ 2.3 และ 2.4: ผลรวม 3 ข้อต่อด้าน −9 ถึง +9 · ฉบับ 2.0: 0–48 · ฉบับ 1.9 ก่อน 18 พ.ย. 2569: 0–18) · ไฟล์ responses.csv มีทุกฉบับปนกัน ใช้ไฟล์พร้อมวิเคราะห์ด้านบนแทน</p></div>';
     $("#px").onclick = function (e) { var b = e.target.closest("button[data-w]"); if (!b) return;
       if (demo()) return msg("โหมดตัวอย่าง: ดาวน์โหลดได้เมื่อเชื่อมหลังบ้านแล้ว", true);
       b.disabled = true; api("exportCsv", { which: b.dataset.w, includeTest: $("#xt").checked }).then(function (j) { b.disabled = false; if (!j.ok) return fail(j);
@@ -505,7 +508,7 @@ dialog pre{font-family:var(--f-mono);font-size:.76rem;background:var(--sunk);bor
   function renderSettings() {
     $("#ps").innerHTML = '<div class="card" style="display:grid;gap:8px"><h3>ข้อมูลทดสอบ</h3><p class="small muted">ใช้ทดสอบระบบก่อนเปิดเก็บจริง ทุกแถวมีค่า test = 1 และลบออกได้ทั้งหมด</p><div class="tools"><button class="btn" id="seed">สร้างข้อมูลทดสอบ 30 ชุด</button><button class="btn" id="clr">ลบข้อมูลทดสอบทั้งหมด</button></div></div>' +
       '<div class="danger-zone"><h3>ลบเบอร์ติดต่อทั้งหมด</h3><p class="small">ทำเมื่อสัมภาษณ์รอบ 2 เสร็จ ตามที่แจ้งคณะกรรมการจริยธรรมฯ' + (D.deleteBy ? ' (กำหนดภายใน ' + esc(D.deleteBy) + ')' : '') + ' ลบแล้วกู้คืนไม่ได้ พิมพ์ <b>ลบเบอร์ทั้งหมด</b> เพื่อยืนยัน</p><div class="tools"><input id="cf" placeholder="ลบเบอร์ทั้งหมด" aria-label="ข้อความยืนยัน"><button class="btn" id="del" disabled style="color:var(--bad)">ลบเบอร์ ' + D.contacts + ' รายการ</button></div></div>' +
-      '<p class="small muted">เปลี่ยนโหมด: เข้าสู่ระบบด้วยบัญชีผู้ดูแล แล้วพิมพ์รหัสในช่อง “รหัสเปลี่ยนโหมด” ท้ายหน้าแบบสอบถาม · pilot = นำร่อง · begin = เก็บจริง · test = ทดสอบ (pilot และ begin ต้องใส่เลขที่หนังสือรับรอง EC)</p>';
+      '<p class="small muted">เปลี่ยนโหมด: เข้าสู่ระบบด้วยบัญชีผู้ดูแล แล้วพิมพ์รหัสในช่อง “รหัสเปลี่ยนโหมด” ท้ายหน้าแบบสอบถาม · begin = เก็บจริง · test = ทดสอบ (โหมดนำร่องปิดแล้ว 6 ธ.ค. 2569 · โครงการไม่ได้ยื่น EC ระบบบันทึกข้อความนี้แทนเลข EC)</p>';
     $("#seed").onclick = function () { msg("กำลังสร้างข้อมูลทดสอบ…"); api("seedTest", { n: 30 }).then(function (j) { if (!j.ok) return fail(j); msg("สร้างแล้ว " + j.made + " ชุด"); loadAdmin(); }); };
     $("#clr").onclick = function () { msg("กำลังลบข้อมูลทดสอบ…"); api("clearTest").then(function (j) { if (!j.ok) return fail(j); msg("ลบแล้ว " + j.deleted + " ชุด"); loadAdmin(); }); };
     $("#cf").oninput = function () { $("#del").disabled = $("#cf").value !== "ลบเบอร์ทั้งหมด"; };
