@@ -161,21 +161,21 @@ function apiMine_(b) {
 
 /* ---------------- progress for the field map (any signed-in account) ----------------
    Counts only: per LAO code, [Gen Z men, Gen Z women, other men, other women, sex not counted in the quota]. No answers, codes or names leave the sheet. */
-var COUNT_INSTRUMENT = "v2.3";                              // only rows answered with this questionnaire version count toward quotas
+var COUNT_INSTRUMENTS = ["v2.3", "v2.4"];                  // rows answered with these questionnaire versions count toward quotas (v2.4 from 13 Dec 2569)
 function apiProgress_(b) {
   auth_(b.token, "any");
   var v = sheet_(SHEETS.responses, RESP_HEADER).getDataRange().getValues(), h = v[0].map(String);
   var ci = h.indexOf("code"), ti = h.indexOf("test"), si = h.indexOf("q2"), ii = h.indexOf("instrument");
   var real = {}, test = {};
   v.slice(1).forEach(function (r) {
-    if (ii < 0 || String(r[ii]) !== COUNT_INSTRUMENT) return;   // counters restart at questionnaire v2.3; older rows stay in the sheet and in the export
+    if (ii < 0 || COUNT_INSTRUMENTS.indexOf(String(r[ii])) < 0) return;   // counters restart at questionnaire v2.3; older rows stay in the sheet and in the export
     var m = CODE_RE.exec(String(r[ci])); if (!m) return;
     var t = +r[ti] === 1 ? test : real, lc = m[2] + m[3];
     var a = t[lc] || (t[lc] = [0, 0, 0, 0, 0]);
     var cell = quotaCell(m[1] === "Z" ? "Z" : "O", si >= 0 ? +r[si] : 0);
     a[cell >= 0 ? cell : 4]++;
   });
-  return { real: real, test: test, instrument: COUNT_INSTRUMENT, accept: phase_() === "live", phase: phase_(), at: new Date().toISOString() };
+  return { real: real, test: test, instrument: COUNT_INSTRUMENTS[0], instruments: COUNT_INSTRUMENTS, accept: phase_() === "live", phase: phase_(), at: new Date().toISOString() };
 }
 
 /* ---------------- team calendar: who is free on which day (any signed-in account) ----------------

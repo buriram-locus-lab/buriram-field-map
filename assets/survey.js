@@ -1,4 +1,4 @@
-/* Web survey. Main page: questionnaire v2.3 (43 items) from 6 Dec 2569, real collection in 4 districts; the pilot page now redirects here. Older v2.0 / v2.1 code paths kept for their data. Demo mode saves nothing; pilot and live post one JSON record to CONFIG.endpoint.
+/* Web survey. Main page: questionnaire v2.4 (43 items) from 13 Dec 2569 (v2.3 from 6 Dec), real collection in 4 districts; the pilot page now redirects here. Older v2.0 / v2.1 code paths kept for their data. Demo mode saves nothing; pilot and live post one JSON record to CONFIG.endpoint.
    No EC review: undergraduate thesis, not for publication, collected on the advisor's instruction (18 Nov 2569).
    Every form is completed in front of a collector: read aloud (1), keyed from paper (0), or on the respondent's phone from a collector's QR (3).
    Remote online answering (mode 2) is closed. Knowledge items 29–33 carry no answer key here: scoring happens only in analysis.
@@ -149,6 +149,11 @@
           <details class="brk" ${b != null ? "open" : ""}><summary>ไม่ทราบตัวเลข เลือกเป็นช่วง (บาทต่อเดือน)</summary><div class="opts slim">${it.o.map(o => `<label class="opt"><input type="radio" name="q_12b" value="${o.c}" ${b === o.c ? "checked" : ""}><span class="box" aria-hidden="true"></span><span class="ot">${esc(o.t)}</span></label>`).join("")}
           <label class="opt"><input type="radio" name="q_12b" value="10" ${b === 10 ? "checked" : ""}><span class="box" aria-hidden="true"></span><span class="ot">ไม่ประสงค์ตอบ</span></label></div>
           ${b != null ? `<button type="button" class="btn ghost small" id="brkclear">ใส่เป็นตัวเลขแทน</button>` : ""}</details>`;
+      }
+      case "pct": {                      // v2.4 item 20: chance of choosing one candidate, 0–100 in steps of 10, each candidate rated separately
+        const v = st.ans[it.n];
+        return `<div class="pct" role="radiogroup" aria-label="โอกาสที่จะเลือก ร้อยละ 0 ถึง 100">${Array.from({ length: 11 }, (_, k) => k * 10).map(x => `<label class="pc"><input type="radio" name="q_${it.n}" value="${x}" ${v === x ? "checked" : ""}><span>${x}</span></label>`).join("")}</div>
+          <div class="pct-ends small muted"><span>ไม่เลือกแน่นอน</span><span>เลือกแน่นอน</span></div>`;
       }
       case "conf": {                     // advisor (9 Nov 2026): respondents say any number 0–100, not 10 beans
         const v = st.ans[it.n];
@@ -614,6 +619,7 @@
         case "num": st.ans[it.n] = 1 + Math.floor(R() * 6); break;
         case "income": if (R() < .7) st.ans["12"] = 3000 + Math.floor(R() * 40) * 1000; else st.ans["12b"] = 1 + Math.floor(R() * 9); break;
         case "conf": st.ans[it.n] = Math.floor(R() * 101); break;
+        case "pct": st.ans[it.n] = 10 * Math.floor(R() * 11); break;
         case "enum": it.parts.forEach(p => { st.ans[p.k] = p.type === "check" ? [1] : 1; }); break;
         case "check": { const o = it.o.filter(o => !it.excl.includes(o.c)); st.ans[it.n] = shuffle(o).slice(0, 1 + Math.floor(R() * 2)).map(o => o.c).sort((a, b) => a - b); break; }
         case "ipc": st.ans[it.n] = pick([-3, -2, -1, 1, 2, 3]); break;

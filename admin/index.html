@@ -331,9 +331,37 @@ dialog pre{font-family:var(--f-mono);font-size:.76rem;background:var(--sunk);bor
     }));
     return { csv: out.join("\r\n"), rows: rows.length };
   }
+  /* Export for questionnaire v2.4 (13 Dec 2569): rows with instrument v2.4. Item 20 = chance of choosing each candidate, 0–100, rated separately;
+     items 21–25 = attitude items (6-point, stored −3..+3, given here as 1–6). VoteNet = P_Somphong − P_Wichai (−100..+100).
+     AttNet = mean of A1–A5 on 1–6 with A2 and A4 reversed (7 − x). AcqIdx = mean of A1–A5 on 1–6 without reversal (agreeing with everything). */
+  var V24_NAMES = Object.assign({}, V23_NAMES, { qY1a: "i20_1_p_wichai", qY1b: "i20_2_p_somphong",
+    qA1: "i21_att_recip", qA2: "i22_att_universal_r", qA3: "i23_att_netfamily", qA4: "i24_att_policy_r", qA5: "i25_att_certain" });
+  var A_KEYS = ["qA1", "qA2", "qA3", "qA4", "qA5"], A_REV = { qA2: 1, qA4: 1 };
+  function v24csv(csv) {
+    var R = parseCsv(csv), h = R[0] || [], ii = h.indexOf("instrument");
+    var rows = R.slice(1).filter(function (r) { return r[ii] === "v2.4"; });
+    var keep = h.map(function (_, k) { return rows.some(function (r) { return r[k] !== undefined && r[k] !== ""; }); });
+    var col = function (n) { return h.indexOf(n); }, val = function (r, n) { var k = col(n); return k >= 0 && r[k] !== "" ? +r[k] : null; };
+    var mean = function (a, d) { return a.length ? Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length * d) / d : ""; };
+    var extra = ["VoteNet", "AttNet", "AcqIdx", "zPD_mean", "RiskAvScore", "AttnPass"];
+    var hd = h.filter(function (_, k) { return keep[k]; }).map(function (n) { return V24_NAMES[n] || n; }).concat(extra);
+    var cell = function (x) { x = x == null ? "" : String(x); return /[",\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+    var out = [hd.map(cell).join(",")].concat(rows.map(function (r) {
+      var pw = val(r, "qY1a"), ps = val(r, "qY1b"), vn = pw !== null && ps !== null ? ps - pw : "";
+      var raw = A_KEYS.map(function (n) { var v = val(r, n); return v === null ? null : to16(v); });
+      var all5 = raw.every(function (v) { return v !== null; });
+      var att = all5 ? mean(raw.map(function (v, k) { return A_REV[A_KEYS[k]] ? 7 - v : v; }), 100) : "";
+      var acq = all5 ? mean(raw, 100) : "";
+      var z = ["q59", "q60", "q61"].map(function (n) { return val(r, n); }).filter(function (v) { return v !== null; }).map(to16);
+      var rk = ["q46", "q47", "q48"].map(function (n) { return val(r, n); }), risk = rk.every(function (v) { return v !== null; }) ? rk.filter(function (v) { return v === 1; }).length : "";
+      var at = val(r, "qATT"); at = at === null ? "" : (at === 1 ? 1 : 0);
+      return r.filter(function (_, k) { return keep[k]; }).concat([vn, att, acq, mean(z, 100), risk, at]).map(cell).join(",");
+    }));
+    return { csv: out.join("\r\n"), rows: rows.length };
+  }
   function renderExport() {
     $("#px").innerHTML = '<div class="card" style="display:grid;gap:12px"><h3>ดาวน์โหลดชุดข้อมูล</h3><p class="small muted">ไฟล์ CSV (UTF-8 เปิดด้วย Excel, Stata, R ได้) หนึ่งแถวต่อผู้ตอบ ใช้รหัสผู้ตอบเป็นตัวระบุ ไม่มีชื่อ ไม่มีเบอร์โทร ทุกครั้งที่ดาวน์โหลดถูกบันทึกในชีต “บันทึกระบบ”</p>' +
-      '<label class="small"><input type="checkbox" id="xt"' + (D && D.phase !== "live" ? " checked" : "") + '> รวมข้อมูลทดสอบ <span class="muted">(ยังไม่เปิดเก็บจริง ข้อมูลทั้งหมดตอนนี้เป็นข้อมูลทดสอบ ต้องติ๊กช่องนี้ไฟล์จึงจะมีข้อมูล)</span></label><div class="tools"><button class="btn primary" data-w="responses" data-v23="1">คำตอบจริง ฉบับ 2.3 (responses_v23.csv)</button></div><p class="small muted" style="margin-top:-6px">ไฟล์หลักสำหรับวิเคราะห์ เฉพาะชุดที่ตอบด้วยฉบับ 2.3 (ตั้งแต่ 6 ธ.ค. 2569) ชื่อคอลัมน์และตัวแปรสร้างแบบเดียวกับไฟล์นำร่อง 2.3 ด้านล่าง</p><h3 style="margin-top:6px">ข้อมูลเก่า</h3><div class="tools"><button class="btn ghost" data-w="responses">คำตอบทุกฉบับ (responses.csv)</button><button class="btn ghost" data-w="conjoint">การเลือกคู่ผู้สมัคร ฉบับ 2.0 (conjoint.csv)</button></div>' +
+      '<label class="small"><input type="checkbox" id="xt"' + (D && D.phase !== "live" ? " checked" : "") + '> รวมข้อมูลทดสอบ <span class="muted">(ยังไม่เปิดเก็บจริง ข้อมูลทั้งหมดตอนนี้เป็นข้อมูลทดสอบ ต้องติ๊กช่องนี้ไฟล์จึงจะมีข้อมูล)</span></label><div class="tools"><button class="btn primary" data-w="responses" data-v24="1">คำตอบจริง ฉบับ 2.4 (responses_v24.csv)</button><button class="btn ghost" data-w="responses" data-v23="1">คำตอบจริง ฉบับ 2.3 (responses_v23.csv)</button></div><p class="small muted" style="margin-top:-6px">ไฟล์หลักสำหรับวิเคราะห์ แยกตามฉบับ · ฉบับ 2.4 (ตั้งแต่ 13 ธ.ค. 2569) มี VoteNet = โอกาสเลือกสมพงษ์ − โอกาสเลือกวิชัย, AttNet (ข้อ 21–25 กลับคะแนนข้อ 22, 24), AcqIdx (ค่าเฉลี่ยข้อ 21–25 ไม่กลับคะแนน ใช้ควบคุมการตอบเห็นด้วยทุกข้อ) · ฉบับ 2.3 (6–13 ธ.ค.) มี Y_Net แบบเดิม รวมสองไฟล์ด้วย append แล้วใส่ตัวแปรหุ่นฉบับ</p><h3 style="margin-top:6px">ข้อมูลเก่า</h3><div class="tools"><button class="btn ghost" data-w="responses">คำตอบทุกฉบับ (responses.csv)</button><button class="btn ghost" data-w="conjoint">การเลือกคู่ผู้สมัคร ฉบับ 2.0 (conjoint.csv)</button></div>' +
       '<div class="tools"><button class="btn ghost" data-w="pilot" data-v23="1">คำตอบนำร่อง ฉบับ 2.3 (pilot_v23.csv)</button></div><p class="small muted" style="margin-top:-6px">เฉพาะชุดที่ตอบด้วยฉบับ 2.3 ชื่อคอลัมน์ตามเลขข้อ (i20_y1_story …) ข้อความเห็นเก็บเป็น −3 ถึง +3 · มี Y_Net (ข้อ 20–25 แปลงเป็น 1–6 กลับคะแนนข้อ 22, 24, 25 รวม 6–36) zPD_mean (1–6) RiskAvScore (0–3) และ AttnPass (ข้อ 34) · IPC ต่อด้านเป็นผลรวม 3 ข้อ (−9 ถึง +9)</p>' +
       '<div class="tools"><button class="btn ghost" data-w="pilot" data-v21="1">คำตอบนำร่อง ฉบับ 2.1 (pilot_v21.csv)</button></div><p class="small muted" style="margin-top:-6px">เฉพาะชุดที่ตอบด้วยแบบสอบถามฉบับ 2.1 ชื่อคอลัมน์ตามเลขข้อที่พิมพ์ (i19_issue, i21_pref1_net …) มี PrefNet (เฉลี่ยข้อ 21, 23, 25) และ AttnPass (ข้อ 35) คะแนนคู่ผู้สมัครกลับให้แล้ว 100 = เอนไปทางตัวเลือกที่สนใจ · IPC ต่อด้านเป็นผลรวม 3 ข้อ (−9 ถึง +9)</p>' +
       '<div class="tools"><button class="btn ghost" data-w="pilot">คำตอบนำร่องทั้งหมด (pilot.csv)</button><button class="btn ghost" data-w="pilot_conjoint">คู่ผู้สมัคร นำร่อง (pilot_conjoint.csv)</button></div>' +
@@ -341,6 +369,7 @@ dialog pre{font-family:var(--f-mono);font-size:.76rem;background:var(--sunk);bor
     $("#px").onclick = function (e) { var b = e.target.closest("button[data-w]"); if (!b) return;
       if (demo()) return msg("โหมดตัวอย่าง: ดาวน์โหลดได้เมื่อเชื่อมหลังบ้านแล้ว", true);
       b.disabled = true; api("exportCsv", { which: b.dataset.w, includeTest: $("#xt").checked }).then(function (j) { b.disabled = false; if (!j.ok) return fail(j);
+        if (b.dataset.v24) { var t4 = v24csv(j.csv); j.csv = t4.csv; j.rows = t4.rows; j.name = j.name.replace(/^(pilot|responses)_?/, "$1_v24_"); }
         if (b.dataset.v23) { var t3 = v23csv(j.csv); j.csv = t3.csv; j.rows = t3.rows; j.name = j.name.replace(/^(pilot|responses)_?/, "$1_v23_"); }
         if (b.dataset.v21) { var t = v21csv(j.csv); j.csv = t.csv; j.rows = t.rows; j.name = j.name.replace(/^pilot_/, "pilot_v21_"); }
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + j.csv.replace(/^\ufeff+/, "")], { type: "text/csv;charset=utf-8" })); a.download = j.name; a.click();
