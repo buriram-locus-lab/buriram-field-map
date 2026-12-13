@@ -18,7 +18,11 @@
   /* Pilot only: a shareable link (?self=1) the respondent completes alone, with no collector (mode 2). The server takes these only while
      the system is in pilot and files them under collector number 9, which no field collector uses. */
   // self-answer screen: the old pilot link, or the try-out link survey/?demo=1 (demo mode, nothing sent) for checking wording with friends
-  const SELF = (PILOT_PAGE && new URLSearchParams(location.search).get("self") === "1") || (DEMO && new URLSearchParams(location.search).get("demo") === "1");
+  // online link for real collection (advisor, Dec 2569: Gen Z may answer online): survey/?online=1, no collector, filed under collector number 9.
+  // It opens only when the server is live and its back end says online answers are accepted (Code.gs of 13 Dec 2569).
+  const ONLINE = !PILOT_PAGE && !DEMO && new URLSearchParams(location.search).get("online") === "1";
+  let ONLINE_OK = false;
+  const SELF = (PILOT_PAGE && new URLSearchParams(location.search).get("self") === "1") || (DEMO && new URLSearchParams(location.search).get("demo") === "1") || ONLINE;
   const SELF_URL = PILOT_URL + "?self=1", SELF_ENUM = 9;
   const PH_LABEL = { test: "โหมดทดสอบระบบ", pilot: "โหมดนำร่อง (ขั้น 1.2 · นอกพื้นที่บุรีรัมย์)", live: "เก็บข้อมูลจริง (ขั้น 1.3)" };
   const store = {
@@ -293,10 +297,10 @@
         <div><b>ข้อมูลของท่าน</b><p>ใช้วิเคราะห์ในภาพรวมเท่านั้น ไม่นำเสนอรายบุคคลหรือรายหมู่บ้าน</p></div>
       </div>
       ${PILOT_PAGE ? `<div class="notice acc"><b>แบบสอบถามนำร่อง</b><br><span class="small">ใช้ทดสอบความเข้าใจคำถามและเวลาที่ใช้ เก็บนอกพื้นที่บุรีรัมย์ได้ทุกที่ ${S.pilotNote ? esc(S.pilotNote) : V21 ? "ฉบับ 2.1 (ปรับปรุง): 44 ข้อ ให้คะแนนผู้สมัคร 0–100 และความเชื่อ 9 ข้อ ข้อ 3–4 ให้พิมพ์จังหวัด อำเภอ ตำบล และ อปท. เอง" : "คำถามเหมือนฉบับจริงทุกข้อ ยกเว้นข้อ 3–4 ที่ให้พิมพ์จังหวัด อำเภอ ตำบล และ อปท. เอง"} คำตอบไม่นับเป็นข้อมูลวิจัยของบุรีรัมย์</span></div>` : ""}
-      ${DEMO ? `<div class="notice"><b>โหมดตัวอย่าง:</b> หน้านี้ใช้ดูและทดลองแบบสอบถามเท่านั้น ระบบไม่ส่งหรือบันทึกคำตอบใด ๆ การเก็บข้อมูลจริงจะเปิดหลังคณะกรรมการจริยธรรมการวิจัยในมนุษย์ (EC) อนุมัติ</div>` : ""}
+      ${DEMO ? `<div class="notice"><b>โหมดตัวอย่าง:</b> หน้านี้ใช้ดูและทดลองแบบสอบถามเท่านั้น ระบบไม่ส่งหรือบันทึกคำตอบใด ๆ ใช้ทดลองหรือตรวจภาษาของคำถาม</div>` : ""}
       ${!DEMO ? `<div class="notice ${isPilot() || PHASE === "pilot" ? "acc" : isTestRun() ? "" : "ok"}" id="phasebox">${phaseNote()}</div>` : ""}
       ${INV ? `<div class="notice acc" id="invbox">กำลังตรวจ QR…</div>` : ""}
-      ${SELF ? `<div class="notice acc"><b>ตอบเองออนไลน์</b><br><span class="small">ตอบได้บนมือถือหรือคอมพิวเตอร์ ไม่มีผู้เก็บข้อมูลอยู่ด้วย ถ้าข้อไหนอ่านแล้วงง ตอบตามที่เข้าใจได้เลย แล้วบอกผู้วิจัยภายหลังว่าเป็นข้อไหน</span>
+      ${SELF ? `<div class="notice acc"><b>ตอบเองออนไลน์</b><br><span class="small">${ONLINE ? "สำหรับผู้มีสิทธิเลือกตั้งท้องถิ่นใน อ.เมืองบุรีรัมย์ สตึก บ้านด่าน หรือแคนดง อายุ 18 ปีขึ้นไป ตอบได้บนมือถือหรือคอมพิวเตอร์ ไม่ต้องบอกชื่อ ข้ามข้อที่ไม่สบายใจได้ และหยุดได้ทุกเมื่อ ตอบได้คนละหนึ่งครั้ง" : "ตอบได้บนมือถือหรือคอมพิวเตอร์ ไม่มีผู้เก็บข้อมูลอยู่ด้วย ถ้าข้อไหนอ่านแล้วงง ตอบตามที่เข้าใจได้เลย แล้วบอกผู้วิจัยภายหลังว่าเป็นข้อไหน"}</span>
         <label class="opt" style="margin-top:10px"><input type="checkbox" id="selfok"><span class="box" aria-hidden="true"></span><span class="ot">ข้าพเจ้าอ่านข้อความข้างบนแล้ว อายุ 18 ปีขึ้นไป และยินดีตอบแบบสอบถาม</span></label></div>` : ""}
       <div class="admin" ${INV || SELF ? `style="display:none"` : ""}>
         <fieldset class="q"><legend class="qh"><span class="qt">วิธีตอบ</span></legend><div class="opts row">
@@ -333,7 +337,8 @@
       if (!DEMO && !PILOT_PAGE && PHASE === "pilot") { toast("ระบบยังอยู่ในโหมดนำร่อง ผู้ดูแลต้องพิมพ์รหัส begin ก่อน"); return; }
       if (!DEMO && PILOT_PAGE && PHASE === "live") { toast("ระบบเปิดเก็บข้อมูลจริงแล้ว หน้านำร่องปิดรับคำตอบ"); return; }
       if (SELF) {
-        if (!DEMO && PHASE === "live") { toast("ปิดรับคำตอบแบบนำร่องแล้ว ขอบคุณที่สนใจ"); return; }
+        if (PILOT_PAGE && !DEMO && PHASE === "live") { toast("ปิดรับคำตอบแบบนำร่องแล้ว ขอบคุณที่สนใจ"); return; }
+        if (ONLINE && (PHASE !== "live" || !ONLINE_OK)) { toast("ยังไม่เปิดรับคำตอบออนไลน์ ลองใหม่ภายหลัง หรือติดต่อผู้วิจัย"); return; }
         if (!$("#selfok").checked) { toast("ติ๊กยินยอมก่อนเริ่ม"); $("#selfok").focus(); return; }
         st.meta.mode = 2; st.meta.venue = null; st.meta.enumerator = SELF_ENUM; st.meta.collector = ""; st.meta.cdate = todayISO();
         st.meta.started = new Date().toISOString(); st.t0 = performance.now(); st.screen = "part"; st.part = 0; return render();
@@ -983,6 +988,7 @@
       if (PHASE === "test") return `<b>${PH_LABEL.test}</b><br><span class="small">ระบบยังไม่เปิดช่วงนำร่อง คำตอบจากหน้านี้จะบันทึกเป็นข้อมูลทดสอบ ผู้ดูแลต้องพิมพ์รหัส pilot ก่อนลงพื้นที่</span>`;
       return `<b>ระบบเปิดเก็บข้อมูลจริงอยู่</b><br><span class="small">หน้านำร่องส่งคำตอบไม่ได้ในช่วงนี้</span>`;
     }
+    if (ONLINE) return PHASE === "live" && ONLINE_OK ? `<b>เปิดรับคำตอบออนไลน์</b><br><span class="small">ใช้เวลาประมาณ ${MINUTES} นาที</span>` : `<b>ยังไม่เปิดรับคำตอบออนไลน์</b><br><span class="small">ลองเปิดหน้านี้ใหม่ภายหลัง</span>`;
     if (PHASE === "pilot") return `<b>ระบบยังอยู่ในโหมดนำร่อง</b><br><span class="small">ปิดหน้านำร่องแล้ว ผู้ดูแลเข้าสู่ระบบแล้วพิมพ์รหัส begin ด้านล่างเพื่อเปิดเก็บข้อมูลจริง ระหว่างนี้หน้านี้ส่งคำตอบไม่ได้</span>`;
     if (isTestRun()) return `<b>${PH_LABEL.test}</b><br><span class="small">ทุกชุดบันทึกเป็นข้อมูลทดสอบ ไม่นับเป็นข้อมูลวิจัย</span>`;
     return `<b>${PH_LABEL.live}</b><br><span class="small">คำตอบนับเป็นข้อมูลวิจัย</span>`;
@@ -991,6 +997,7 @@
     if (DEMO || !CONFIG.endpoint) return;
     try {
       const j = await fetch(CONFIG.endpoint, { cache: "no-store" }).then(r => r.json());
+      if (j && ONLINE) { const was = ONLINE_OK; ONLINE_OK = j.online === true; if (was !== ONLINE_OK && st.screen === "intro") render(); }
       if (j && ["test", "pilot", "live"].includes(j.phase) && j.phase !== PHASE) { PHASE = j.phase; store.set("phase", PHASE); if (st.screen === "intro" || st.screen === "part") render(); }
       else if (j && j.phase) store.set("phase", j.phase);
     } catch (e) { /* offline: keep the last phase seen on this device */ }
@@ -1022,7 +1029,7 @@
     t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3800);
   }
 
-  window.__survey = { st, scores, record, makeCode, render };     // for testing
+  window.__survey = { st, scores, record, makeCode, render, autofill, PARTS };     // for testing
   chips();
   readPhase();
   if (!DEMO && CONFIG.endpoint && outbox().length) flush();

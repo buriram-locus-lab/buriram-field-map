@@ -8,7 +8,7 @@
      DELETE_BY date by which phone numbers must be deleted, e.g. 2570-06-30
      SECRET    created by setup(); signs sign-in tokens. Changing it signs everyone out.
      SHEET_ID  optional; leave empty when this script is bound to the spreadsheet
-   Modes (meta.mode): 0 paper keyed by a collector · 1 read aloud by a collector · 2 online, no collector (code digit 9)
+   Modes (meta.mode): 0 paper keyed by a collector · 1 read aloud by a collector · 2 online, no collector (code digit 9; real collection from 13 Dec 2569) · 3 QR from a collector
                       3 online on the respondent's own phone from a collector's one-time QR (code digit = that collector) */
 
 var SHEETS = { responses: "คำตอบ", conjoint: "คู่ผู้สมัคร", contacts: "เบอร์ติดต่อ (ลบหลังสัมภาษณ์)", log: "บันทึกระบบ" };
@@ -69,7 +69,7 @@ function doPost(e) {
   } finally { try { lock.releaseLock(); } catch (x) {} }
 }
 /** Opening the web app URL in a browser shows nothing but a status line: the data is reached only through the website after signing in. */
-function doGet() { var ph = phase_(); return out_({ ok: true, service: "buriram-survey", accept: ph === "live", phase: ph }); }
+function doGet() { var ph = phase_(); return out_({ ok: true, service: "buriram-survey", accept: ph === "live", phase: ph, online: ph === "live" && ONLINE_LIVE }); }
 
 /* ---------------- collection ---------------- */
 function validDate_(iso) {
@@ -80,8 +80,10 @@ function validDate_(iso) {
   return iso;
 }
 
-/* Pilot self-complete link: filed under collector number 9 (no field collector uses it); at most 40 such records per hour, to stop a flood from a leaked link. */
-var ONLINE_ENUM = 9, ONLINE_PER_HOUR = 40;
+/* Self-complete online link (pilot link, and from 13 Dec 2569 survey/?online=1 during real collection, mainly for Gen Z as the advisor allowed):
+   filed under collector number 9 (no field collector uses it); at most 40 such records per hour, to stop a flood from a leaked link.
+   Set ONLINE_LIVE to false to close the online link without touching the field collection. */
+var ONLINE_ENUM = 9, ONLINE_PER_HOUR = 40, ONLINE_LIVE = true;
 function throttleOnline_() {
   var c = CacheService.getScriptCache(), k = "online:" + Utilities.formatDate(new Date(), TZ, "yyyyMMddHH"), n = +(c.get(k) || 0);
   if (n >= ONLINE_PER_HOUR) throw new Error("มีผู้ส่งคำตอบออนไลน์มากเกินไปในชั่วโมงนี้ ลองใหม่ภายหลัง");
@@ -101,8 +103,8 @@ function apiSubmit_(body) {
     if (used && used !== String(m.id)) throw new Error("QR นี้ถูกใช้ตอบไปแล้ว หนึ่ง QR ใช้ได้หนึ่งคน");
     enumr = o.e; collector = o.u; cdate = todayISO_(); m.inv = o.i; m.venue = o.v;
   }
-  else if (mode === 2) {                                // pilot only: respondent answers alone from the shared link
-    if (!isTest && !(pilot && ph === "pilot")) throw new Error("การตอบเองออนไลน์เปิดเฉพาะช่วงนำร่อง");
+  else if (mode === 2) {                                // respondent answers alone from the shared online link
+    if (!isTest && !(pilot && ph === "pilot") && !(!pilot && ph === "live" && ONLINE_LIVE)) throw new Error("ยังไม่เปิดรับคำตอบออนไลน์");
     throttleOnline_();
     enumr = ONLINE_ENUM; collector = "online"; cdate = todayISO_();
   }
