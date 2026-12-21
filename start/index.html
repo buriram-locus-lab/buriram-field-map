@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เลือกวิธีเข้าแบบสอบถาม · Econ Socio-Lab</title>
+<meta name="description" content="แบบสอบถามผู้มีสิทธิเลือกตั้ง 5 อำเภอ จังหวัดบุรีรัมย์: ตอบออนไลน์ด้วยตัวเอง หรือเก็บข้อมูลภาคสนามสำหรับผู้ช่วยเก็บข้อมูล">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+/* Entry to the questionnaire: two doors (answer online myself / collect in the field). The field door checks the sign-in;
+   without a collector account it says so and offers the sign-in form. Characters: the researchers' own slide characters (assets/avatar.js). */
+.wrap{max-width:980px}
+.top{padding:34px 0 10px;display:grid;gap:10px}
+.top h1{font-size:clamp(1.5rem,1.15rem + 1.4vw,2.2rem)}
+.eyebrow{font-family:var(--f-display);font-size:.82rem;font-weight:600;letter-spacing:.04em;color:var(--muted);margin:0}
+.lead{color:var(--muted);max-width:62ch}
+[hidden]{display:none!important}
+
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+@media (max-width:700px){.doors{grid-template-columns:1fr}}
+.door{position:relative;display:grid;grid-template-rows:auto auto 1fr auto;gap:10px;text-align:left;font:inherit;color:inherit;text-decoration:none;cursor:pointer;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:26px;padding:20px 20px 18px;overflow:hidden;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .25s}
+.door:hover{transform:translateY(-4px);border-color:var(--line2);box-shadow:0 14px 30px -18px rgba(0,0,0,.4)}
+.door:active{transform:translateY(-1px) scale(.995)}
+.door.l{animation:inL .6s cubic-bezier(.2,.8,.2,1) backwards}
+.door.r{animation:inR .6s .1s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes inL{from{opacity:0;transform:translateX(-30px) rotate(-1.5deg)}to{opacity:1;transform:none}}
+@keyframes inR{from{opacity:0;transform:translateX(30px) rotate(1.5deg)}to{opacity:1;transform:none}}
+.stage{position:relative;height:215px;border-radius:20px;display:grid;place-items:end center;overflow:hidden}
+.door.l .stage{background:radial-gradient(120% 90% at 50% 100%,#fff3c9 0%,#fde39a 55%,#f8d27a 100%)}
+.door.r .stage{background:radial-gradient(120% 90% at 50% 100%,#e2f4ec 0%,#bfe4d3 55%,#9fd3bc 100%)}
+.stage .av{width:150px;height:auto;display:block;position:relative;z-index:1}
+.stage::before{content:"";position:absolute;left:50%;bottom:-38px;width:240px;height:76px;transform:translateX(-50%);border-radius:50%;background:rgba(255,255,255,.55)}
+.door:hover .av-body{animation:hop .6s cubic-bezier(.3,1.6,.5,1) 1, breathe 4.2s ease-in-out .6s infinite}
+.door h2{font-size:1.28rem}
+.door p{color:var(--muted);font-size:.95rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:.78rem;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--sunk);color:var(--ink)}
+.go{justify-self:start;display:inline-flex;align-items:center;gap:8px;font-weight:600;padding:9px 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:.95rem}
+.go i{font-style:normal;transition:transform .2s}
+.door:hover .go i{transform:translateX(4px)}
+.who{font-size:.82rem;color:var(--muted)}
+
+/* floating props around the characters */
+.prop{position:absolute;z-index:2;font-size:24px;animation:floaty 4.8s ease-in-out infinite}
+.prop.p1{left:14%;top:22%}.prop.p2{right:14%;top:30%;animation-delay:-1.6s}.prop.p3{left:20%;bottom:20%;animation-delay:-3.1s;font-size:20px}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-9px) rotate(6deg)}}
+
+/* the "not a collector" panel */
+.deny{margin-top:16px;background:var(--surface);border:1.5px solid var(--line);border-radius:26px;padding:20px;display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:start;
+  animation:drop .5s cubic-bezier(.2,.9,.25,1.2) backwards}
+@media (max-width:700px){.deny{grid-template-columns:1fr}}
+@keyframes drop{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
+.deny .stage .av{width:132px}
+.deny .stage{height:220px;background:radial-gradient(120% 90% at 50% 100%,#fde2e2 0%,#f8c6c6 55%,#f0a9a9 100%)}
+.bubble{position:absolute;z-index:3;top:12px;left:50%;transform:translateX(-50%);background:#fff;border-radius:16px;padding:6px 12px;font-family:var(--f-display);font-weight:600;font-size:.95rem;white-space:nowrap;
+  box-shadow:0 6px 16px -8px rgba(0,0,0,.35);animation:pop .45s .25s cubic-bezier(.3,1.6,.5,1) backwards}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) scale(.6)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+.deny h2{font-size:1.3rem;color:var(--bad)}
+.deny .body{display:grid;gap:12px}
+.deny .row{display:flex;flex-wrap:wrap;gap:8px}
+.login{display:grid;gap:10px;max-width:420px}
+.login h3{font-size:1.05rem}
+.fld{display:grid;gap:4px}.fld span{font-size:.85rem;font-weight:600}
+.txt{font:inherit;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:#fff;min-height:44px;width:100%}
+.pw{display:flex;gap:6px}.pw .txt{flex:1}.eye{font:inherit;font-size:.82rem;border:1px solid var(--line2);background:var(--sunk);border-radius:10px;padding:0 10px;cursor:pointer}
+.err{color:var(--bad)}.remember{font-size:.85rem;display:flex;gap:8px;align-items:flex-start}
+.small{font-size:.85rem}.muted{color:var(--muted)}
+.foot{margin-top:22px;font-size:.85rem;color:var(--muted);max-width:70ch}
+
+/* character motion (same as the candidate cards on the survey page) */
+.av-body{transform-box:view-box;transform-origin:50% 100%;animation:breathe 4.2s ease-in-out infinite;animation-delay:calc(var(--d) * -1)}
+.av-eyes{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite;animation-delay:var(--d)}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.av [class^="g-"]{transform-box:view-box}
+.av.pose-A .g-fa{transform-origin:0 434px;animation:wai-arm 7s ease-in-out infinite;animation-delay:calc(var(--d) * -1)}
+.av.pose-A .g-hn{animation:wai-hand 7s ease-in-out infinite;animation-delay:calc(var(--d) * -1)}
+.av.pose-A .g-hd{transform-origin:0 280px;animation:wai-bow 7s ease-in-out infinite;animation-delay:calc(var(--d) * -1)}
+@keyframes wai-arm{0%,100%{transform:scaleY(.8)}32%,78%{transform:scaleY(1.06)}}
+@keyframes wai-hand{0%,100%{transform:translateY(17px)}32%,78%{transform:translateY(-5px)}}
+@keyframes wai-bow{0%,36%,74%,100%{transform:none}46%,64%{transform:translateY(4px) scaleY(.97)}}
+.av.pose-B .g-ar{animation:hug-arm 4.2s ease-in-out infinite;animation-delay:calc(var(--d) * -1)}
+.av.pose-B .g-ch{transform-origin:0 430px;animation:hug-chest 4.2s ease-in-out infinite;animation-delay:calc(var(--d) * -1)}
+.av.pose-B .g-hd{animation:hug-head 4.2s ease-in-out infinite;animation-delay:calc(var(--d) * -1)}
+@keyframes hug-arm{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes hug-chest{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
+@keyframes hug-head{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.1)}}
+@keyframes hop{0%{transform:translateY(0)}35%{transform:translateY(-10px) rotate(-2deg)}100%{transform:translateY(0)}}
+/* the guard shakes his head: "no" */
+.deny .av.pose-B .g-hd{transform-origin:1001px 300px;animation:nope 2.6s ease-in-out infinite}
+@keyframes nope{0%,40%,100%{transform:rotate(0)}8%{transform:rotate(-7deg)}16%{transform:rotate(6deg)}24%{transform:rotate(-5deg)}32%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion: reduce){.av [class^="g-"],.av-body,.prop{animation:none!important}}
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="เมนูหลัก"><div class="wrap"><a class="brand" href="../"><img class="logo" src="../assets/logo.svg" alt="" width="33" height="22">Econ Socio-Lab</a><ul><li><a class="nl" href="../#intro">บทนำ</a></li><li><a class="nl" href="../#lit">วรรณกรรม</a></li><li><a class="nl" href="../#method">ระเบียบวิธี</a></li><li><a class="nl" href="../codes/">บัตรรหัส</a></li><li><a class="nl cta" href="../start/" aria-current="page">แบบสอบถาม</a></li><li><a class="nl" href="../admin/">เข้าสู่ระบบ</a></li></ul></div></nav>
+<main class="wrap">
+  <header class="top">
+    <p class="eyebrow">แบบสอบถาม ฉบับที่ 2.4 · 7 ส่วน · 43 ข้อ · 10–15 นาที</p>
+    <h1>แบบสอบถามผู้มีสิทธิเลือกตั้ง 5 อำเภอ จังหวัดบุรีรัมย์</h1>
+    <p class="lead">เลือกวิธีเข้าแบบสอบถาม ถ้าท่านเป็นผู้ตอบ เลือก “ตอบออนไลน์ด้วยตัวเอง” ถ้าท่านเป็นผู้วิจัยหรือผู้ช่วยเก็บข้อมูลที่มีบัญชี เลือก “เก็บแบบสอบถามผ่านการลงพื้นที่”</p>
+  </header>
+
+  <div class="doors">
+    <a class="door l" id="dOnline" href="../survey/?online=1">
+      <div class="stage" id="sOnline"><span class="prop p1" aria-hidden="true">📱</span><span class="prop p2" aria-hidden="true">💬</span></div>
+      <h2>ตอบแบบสอบถามออนไลน์ด้วยตัวเอง</h2>
+      <p>สำหรับผู้มีสิทธิเลือกตั้งท้องถิ่นใน อ.เมืองบุรีรัมย์ สตึก บ้านด่าน แคนดง หรือนางรอง อายุ 18 ปีขึ้นไป ไม่ถามชื่อ ข้ามข้อที่ไม่สบายใจได้ และหยุดได้ทุกเมื่อ</p>
+      <div class="tags"><span>มือถือหรือคอมพิวเตอร์</span><span>10–15 นาที</span><span>ไม่ถามว่าเลือกใคร</span></div>
+      <span class="go">เริ่มตอบ <i aria-hidden="true">→</i></span>
+    </a>
+    <button class="door r" id="dField" type="button">
+      <div class="stage" id="sField"><span class="prop p1" aria-hidden="true">📋</span><span class="prop p2" aria-hidden="true">📍</span><span class="prop p3" aria-hidden="true">✏️</span></div>
+      <h2>เก็บแบบสอบถามผ่านการลงพื้นที่</h2>
+      <p>สำหรับผู้วิจัยและผู้ช่วยเก็บข้อมูลที่ได้รับบัญชีจากผู้วิจัย อ่านคำถามให้ผู้ตอบฟัง คีย์ฟอร์มกระดาษ หรือออก QR ให้ผู้ตอบทำต่อหน้า</p>
+      <div class="tags"><span>ต้องเข้าสู่ระบบ</span><span>เลขผู้เก็บผูกกับบัญชี</span></div>
+      <span class="go" id="goField">เข้าหน้าเก็บข้อมูล <i aria-hidden="true">→</i></span>
+      <span class="who" id="whoField"></span>
+    </button>
+  </div>
+
+  <section class="deny" id="deny" hidden aria-live="polite">
+    <div class="stage" id="sDeny"><span class="bubble">ขออภัยครับ</span></div>
+    <div class="body">
+      <h2>ท่านไม่ใช่ผู้ช่วยเก็บข้อมูล</h2>
+      <p class="muted">หน้าเก็บข้อมูลภาคสนามเปิดให้เฉพาะผู้วิจัยและผู้ช่วยเก็บข้อมูลที่เข้าสู่ระบบด้วยบัญชีที่ผู้วิจัยสร้างให้ ถ้าท่านต้องการตอบแบบสอบถาม เลือกตอบออนไลน์ด้วยตัวเอง</p>
+      <div class="row"><a class="btn primary" href="../survey/?online=1">ตอบออนไลน์ด้วยตัวเองแทน</a><button class="btn" type="button" id="showLogin">ฉันเป็นผู้ช่วยเก็บข้อมูล เข้าสู่ระบบ</button></div>
+      <div id="loginBox" hidden></div>
+    </div>
+  </section>
+
+  <p class="foot">ผู้สมัครในแบบสอบถามเป็นบุคคลสมมติ แบบสอบถามไม่ถามชื่อและไม่ถามว่าท่านเลือกผู้สมัครคนใดหรือพรรคใด ติดต่อผู้วิจัย: นายกอบพัชร์ ทวีโคตร 061-915-0545 · นางสาววรนิษฐา ปกาสิทธิ์ 093-771-8586</p>
+</main>
+<script src="../assets/config.js"></script>
+<script src="../assets/auth.js"></script>
+<script src="../assets/avatar-tpl.js"></script>
+<script src="../assets/avatar.js"></script>
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  // characters: a respondent greeting with a wai, and a collector with a badge (arms folded); the same pair shakes his head at a visitor without an account
+  const put = (el, look, d, uid) => { el.insertAdjacentHTML("beforeend", Avatar.svg(look, uid)); const a = el.querySelector("svg.av"); a.style.setProperty("--d", d + "s"); };
+  put($("#sOnline"), { sex: "หญิง", skin: 1, pose: "A", shirt: 2, hairC: 0, flip: false, badge: false }, 0.4, "on");
+  put($("#sField"), { sex: "ชาย", skin: 2, pose: "B", shirt: 1, hairC: 0, flip: true, badge: true }, 1.7, "fd");
+  let denyDrawn = false;
+
+  const session = () => { const s = window.Auth && Auth.get(); return s && s.user && !s.user.mustChange ? s : null; };   // every account is a researcher or a collector
+  function paint() {
+    const s = session();
+    $("#goField").innerHTML = s ? 'เข้าหน้าเก็บข้อมูล <i aria-hidden="true">→</i>' : 'เข้าสู่ระบบเพื่อเก็บข้อมูล <i aria-hidden="true">→</i>';
+    $("#whoField").textContent = s ? "เข้าสู่ระบบแล้ว: " + (s.user.name || s.user.username) + (s.user.enumerator ? " · ผู้เก็บหมายเลข " + s.user.enumerator : "") : "";
+    if (s) $("#deny").hidden = true;
+  }
+  function deny() {
+    const box = $("#deny");
+    if (!denyDrawn) { put($("#sDeny"), { sex: "ชาย", skin: 2, pose: "B", shirt: 1, hairC: 0, flip: false, badge: true }, 0, "dn"); denyDrawn = true; }
+    box.hidden = false; box.style.animation = "none"; void box.offsetWidth; box.style.animation = "";
+    box.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  }
+  $("#dField").addEventListener("click", () => { if (session()) location.href = "../survey/"; else deny(); });
+  $("#showLogin").addEventListener("click", () => {
+    const el = $("#loginBox"); el.hidden = false;
+    Auth.form(el, { title: "เข้าสู่ระบบผู้เก็บข้อมูล", lead: "ใช้ชื่อผู้ใช้และรหัสผ่านที่ผู้วิจัยให้ไว้",
+      demo: { label: "ลองแบบตัวอย่าง", user: { username: "demo", name: "ตัวอย่าง", role: "enumerator", enumerator: 3 } },
+      onDone: s => { if (s && !s.user.mustChange) location.href = "../survey/"; else paint(); } });
+    const u = el.querySelector("input[name=u]"); if (u) u.focus();
+  });
+  paint(); if (window.Auth) Auth.onChange(paint);
+})();
+</script>
+</body>
+</html>
