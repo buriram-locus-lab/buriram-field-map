@@ -231,9 +231,25 @@
   function storyCard(c) {
     const [L, Rt] = st.meta.version === "B" ? [c.B, c.A] : [c.A, c.B];
     const row = (k, f) => `<tr><th>${k}</th><td>${f(L)}</td><td>${f(Rt)}</td></tr>`;
-    return `<div class="story"><table><thead><tr><th></th><th>ผู้สมัคร ก (พรรค ${esc(L.party)})</th><th>ผู้สมัคร ข (พรรค ${esc(Rt.party)})</th></tr></thead><tbody>
+    const pics = scFig(L, c) && scFig(Rt, c) ? `<tr class="sc-row"><th></th><td>${scFig(L, c, "l")}</td><td>${scFig(Rt, c, "r")}</td></tr>` : "";
+    return `<div class="story"><table><thead>${pics}<tr><th></th><th>ผู้สมัคร ก (พรรค ${esc(L.party)})</th><th>ผู้สมัคร ข (พรรค ${esc(Rt.party)})</th></tr></thead><tbody>
       ${row("ชื่อ", x => `${esc(x.name)} อายุ ${x.age} ปี`)}${row("อาชีพ", x => esc(x.occ))}${row("ภูมิหลัง", x => esc(x.bg))}${row("สิ่งที่เสนอ", x => withIssue(esc(x.offer)))}${row("ผลที่คาด", x => esc(x.result))}</tbody></table></div>`;
   }
+  /* v2.4 item 20 portraits (the researcher's drawing, assets/story-cands.js): each picture follows its candidate, so set B swaps them with the columns */
+  const SCK = { "นายวิชัย": ["wichai", "วิศวกรโยธา"], "นายสมพงษ์": ["somphong", "อดีตนายก อบต."] };
+  function scFig(x, c, side) {
+    const k = SCK[x.name], P = window.STORY_CANDS;
+    if (!k || !P || !P[k[0]]) return "";
+    if (!side) return "ok";
+    const set = x === c.A ? "A" : "B";
+    return `<figure class="stp sc-${k[0]} ${side}" data-set="${set}">${P[k[0]].replace("<svg ", `<svg aria-label="ภาพประกอบ${esc(x.name)} ${k[1]} (ภาพสมมติ)" `)}<figcaption>${k[1]}</figcaption></figure>`;
+  }
+  // rating one of the two (items 20.1 / 20.2) makes that candidate's picture hop once
+  document.addEventListener("change", e => {
+    const m = /^q_Y1([ab])$/.exec(e.target.name || ""); if (!m) return;
+    const f = document.querySelector(`.stp[data-set="${m[1] === "a" ? "A" : "B"}"]`); if (!f) return;
+    f.classList.remove("hop"); void f.offsetWidth; f.classList.add("hop");
+  });
   // “เรื่องของท่าน” in an item = the problem chosen in item 19 (data key "21"); shown as that text alone, in bold
   const withIssue = html => html.replace(/“เรื่องของท่าน”/g, st.ans["21"] != null ? `<b>${esc(issueText())}</b>` : "เรื่องที่ท่านเลือกในข้อ 19");
   function bagIcon(k) {
