@@ -33,6 +33,8 @@
   const DN = n => (S.dn && S.dn[n]) || n;   // printed item number; internal keys keep the v1.8 numbers, IPC items are L1–L24 (Levenson order, printed 47–70)
   // a one-time QR from a collector: ?q=<invite>. The respondent answers on their own phone; the code carries that collector's number.
   const INV = new URLSearchParams(location.search).get("q");
+  // ?preview=N (home page part cards): part N shown read only, with links to the other parts. Nothing can be answered or sent; no form state is stored.
+  const PV = (() => { const v = +new URLSearchParams(location.search).get("preview"); return v >= 1 && v <= (window.SURVEY.parts || []).length ? v : 0; })();
   let invInfo = null;          // {enumerator, venue} once checked
   const PARTS = S.parts;
   /* v2.1 (pilot page, 2 Dec 2569): candidate pairs rated 0–100 instead of chosen, IPC 9 items, no follow-up items after pair 1.
@@ -242,7 +244,7 @@
     if (!k || !P || !P[k[0]]) return "";
     if (!side) return "ok";
     const set = x === c.A ? "A" : "B";
-    return `<figure class="stp sc-${k[0]} ${side}" data-set="${set}">${P[k[0]].replace("<svg ", `<svg aria-label="ภาพประกอบ${esc(x.name)} ${k[1]} (ภาพสมมติ)" `)}<figcaption>${k[1]}</figcaption></figure>`;
+    return `<figure class="stp sc-${k[0]} ${side}" data-set="${set}">${P[k[0]].replace("<svg ", `<svg aria-label="ภาพประกอบ${esc(x.name)} ${k[1]} (ภาพสมมติ)" `)}</figure>`;   // the occupation is in the table row right below
   }
   // rating one of the two (items 20.1 / 20.2) makes that candidate's picture hop once
   document.addEventListener("change", e => {
@@ -519,7 +521,24 @@
     items.forEach((it, k) => html += itemHTML(it, items[k - 1]));
     html += `<div class="nav">${navBtns()}</div></form>`;
     app.innerHTML = html;
+    if (PV) return previewize(items);
     bindForm(items);
+  }
+  function previewize(items) {
+    const form = $("form", app);
+    items.forEach(it => {                                   // follow-up items are shown too, with who gets them
+      if (!it.when) return;
+      const el = $(`#q-${it.n}`); if (!el) return;
+      el.hidden = false;
+      const w = it.when, t = w.mode ? "ผู้เก็บข้อมูลบันทึกเอง เฉพาะการเก็บแบบมีผู้เก็บข้อมูล" : `ถามเฉพาะบางคน ขึ้นกับคำตอบข้อ ${DN(w.n)}`;
+      $(".qh", el).insertAdjacentHTML("afterend", `<p class="pvnote">${t}</p>`);
+    });
+    $$(".q, .story, .pct", form).forEach(q => { q.inert = true; });
+    $(".nav", form).innerHTML = `${PV > 1 ? `<a class="btn ghost" href="?preview=${PV - 1}">← ส่วนที่ ${PV - 1}</a>` : `<a class="btn ghost" href="../">← หน้าแรก</a>`}
+      <span class="navr">${PV < PARTS.length ? `<a class="btn primary" href="?preview=${PV + 1}">ส่วนที่ ${PV + 1} →</a>` : `<a class="btn primary" href="../start/">เริ่มทำแบบสอบถาม</a>`}</span>`;
+    $$(".steps li", app).forEach((li, i) => { li.innerHTML = `<a href="?preview=${i + 1}" aria-label="ดูส่วนที่ ${i + 1}">${li.innerHTML}</a>`; });
+    app.insertAdjacentHTML("afterbegin", `<div class="pvbar" role="note"><div><b>ตัวอย่างคำถาม · ดูได้อย่างเดียว</b><span>ตอบในหน้านี้ไม่ได้ และไม่มีอะไรถูกบันทึก กดเลขส่วนด้านล่างเพื่อดูส่วนอื่น</span></div><a class="btn small" href="../start/">เริ่มทำแบบสอบถามจริง</a></div>`);
+    form.onsubmit = e => e.preventDefault();
   }
   function navBtns(nextLabel = "ถัดไป") {
     return `<button type="button" class="btn ghost" id="back">← ย้อนกลับ</button>
@@ -961,6 +980,7 @@
   function chips() {
     const el = $("#chips"); if (!el) return;
     const n = outbox().length;
+    if (PV) { el.innerHTML = ""; return; }                 // the preview banner says it instead
     el.innerHTML = (DEMO ? `<span class="chip warn"><i></i>โหมดตัวอย่าง · ไม่บันทึกคำตอบ</span><span class="chip">ต้องเข้าสู่ระบบผู้เก็บข้อมูลจึงจะบันทึกได้</span>`
       : isTestRun() ? `<span class="chip warn"><i></i>โหมดทดสอบระบบ · บันทึกเป็นข้อมูลทดสอบ</span>` : isPilot() ? `<span class="chip acc"><i></i>แบบสอบถามนำร่อง · เก็บแยกจากข้อมูลจริง</span>` : PHASE === "pilot" ? `<span class="chip acc"><i></i>ช่วงนำร่อง · หน้านี้ยังไม่รับคำตอบ</span>` : `<span class="chip mint"><i></i>เก็บข้อมูลจริง</span>`) +
       (n ? `<span class="chip warn">รอส่ง ${n} ชุด</span>` : "") +
@@ -1051,6 +1071,7 @@
   if (!DEMO && CONFIG.endpoint && outbox().length) flush();
   window.addEventListener("online", () => { if (!DEMO && outbox().length) flush(); });
   const jump = (DEMO || isTestRun()) && location.hash.match(/^#p([1-7])$/);
-  if (jump) { st.meta.mode = 1; st.meta.venue = 1; st.meta.enumerator = 1; st.meta.started = new Date().toISOString(); st.t0 = performance.now(); st.screen = "part"; st.part = +jump[1] - 1; if (st.part === CJ) st.cj.stage = "intro"; }
+  if (PV) { st.screen = "part"; st.part = PV - 1; document.title = `ตัวอย่างส่วนที่ ${PV} · ` + document.title; }
+  else if (jump) { st.meta.mode = 1; st.meta.venue = 1; st.meta.enumerator = 1; st.meta.started = new Date().toISOString(); st.t0 = performance.now(); st.screen = "part"; st.part = +jump[1] - 1; if (st.part === CJ) st.cj.stage = "intro"; }
   render();
 })();

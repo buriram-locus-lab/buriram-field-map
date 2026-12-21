@@ -199,12 +199,25 @@ mark.df{color:inherit;background:linear-gradient(transparent 52%,#fde58a 52%,#fd
 .story thead th{background:var(--sunk);font-weight:600}
 .story tbody th{width:5.5em;color:var(--muted);font-weight:500;white-space:nowrap}
 /* v2.4 item 20: portraits of the two story candidates, one above each column (the researcher's drawing) */
-.story .sc-row th,.story .sc-row td{border:0;padding:0 4px 8px;background:none}
+/* ?preview=N: read-only look at one part (home page cards) */
+.pvbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:0 0 8px;padding:12px 16px;border-radius:14px;background:#fdf1dc;border:1px solid #efd3a3}
+.pvbar div{display:grid;gap:2px;min-width:0}
+.pvbar b{font-size:.95rem}
+.pvbar span{font-size:.84rem;color:var(--muted)}
+.pvnote{margin:-2px 0 6px;font-size:.8rem;color:#9a6b12}
+.steps li:has(>a)::before{display:none}
+.steps li a{display:grid;gap:4px;color:inherit;text-decoration:none;padding-bottom:4px}
+.steps li a::before{content:"";height:5px;border-radius:3px;background:var(--line)}
+.steps li.done a::before{background:var(--accent);opacity:.55}
+.steps li.now a::before{background:var(--accent)}
+@media (max-width:560px){.steps li a{min-height:30px}.steps li a b{display:block;font-size:.72rem;text-align:center;color:var(--muted)}.steps li.now a b{color:var(--ink)}}
+.steps li a:hover span,.steps li a:hover b{color:var(--ink)}
+.q[inert]{cursor:default}
+.story .sc-row th,.story .sc-row td{border:0;padding:0 6px;background:none;vertical-align:bottom}
 .story table:has(.sc-row){table-layout:fixed}.story .sc-row th{width:5.5em}   /* with pictures: both candidate columns the same width, so neither picture is bigger */
-.stp{margin:0;display:block;text-align:center;background:var(--sunk);border-radius:18px;padding:10px 6px 8px;animation:inL .55s cubic-bezier(.2,.8,.2,1) backwards}
+.stp{margin:0;display:block;animation:inL .55s cubic-bezier(.2,.8,.2,1) backwards}   /* no frame: the figure stands on the table's top edge */
 .stp.r{animation-name:inR;animation-delay:.09s}
-.stp figcaption{font-size:.8rem;font-weight:600;color:var(--muted);text-align:center;line-height:1.3}
-.sc-av{display:block;width:100%;max-width:200px;height:auto;margin:0 auto 4px;overflow:hidden}
+.sc-av{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;overflow:hidden}
 .sc-av [class^="g-"],.sc-body{transform-box:view-box}
 .sc-body{transform-origin:0 610px;animation:breathe 4.2s ease-in-out infinite}
 .stp.hop .sc-body{animation:hop .6s cubic-bezier(.3,1.6,.5,1) 1, breathe 4.2s ease-in-out .6s infinite}
@@ -220,7 +233,7 @@ mark.df{color:inherit;background:linear-gradient(transparent 52%,#fde58a 52%,#fd
 @keyframes sc-arm{0%,100%{transform:scaleY(.88)}32%,78%{transform:scaleY(1.03)}}
 @keyframes sc-hand{0%,100%{transform:translateY(23px)}32%,78%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion: reduce){.stp,.sc-av [class^="g-"],.sc-body{animation:none!important}}
-@media (max-width:700px){.sc-av{max-width:140px}.stp{border-radius:14px}}
+
 
 /* result */
 .result{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:20px;align-items:center}

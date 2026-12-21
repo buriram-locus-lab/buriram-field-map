@@ -55,7 +55,7 @@ def build(spec,pfx,vb):
     s=re.sub(r'(\d+\.\d{2})\d+',r'\1',s)   # 2 decimals is plenty at this size
     s=re.sub(r'\s+',' ',s).replace('> <','><')
     return s
-out={'wichai':build(W,'sw','236 62 460 550'),'somphong':build(S,'ss','755 50 460 550')}
+out={'wichai':build(W,'sw','236 62 460 528'),'somphong':build(S,'ss','755 50 460 540')}
 js='/* Candidates of item 20 (story pair): นายวิชัย (วิศวกรโยธา, arms crossed) and นายสมพงษ์ (อดีตนายก อบต., wai). Drawn by the researcher\n   (Canva slide "Group 2"); embedded raster gradients rebuilt as vector gradients by tools/story-cands/. Built file: do not edit. */\nwindow.STORY_CANDS='+json.dumps(out,ensure_ascii=False)+';\n'
 open('story-cands.js','w').write(js); print({k:len(v) for k,v in out.items()}, len(js))
 for k,v in out.items(): open(k+'.svg','w').write(v)

@@ -369,7 +369,7 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);font-si
     <h2 class="sh">แบบสอบถาม <span>ตอบได้บนมือถือ ใช้เวลาราว 10–15 นาที</span></h2>
     <div class="shelf-nav"><button type="button" id="shL" aria-label="เลื่อนไปทางซ้าย">‹</button><button type="button" id="shR" aria-label="เลื่อนไปทางขวา">›</button></div>
   </div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip warn"><i></i>โหมดตัวอย่าง · ไม่บันทึกคำตอบ</span><span class="chip">ตอบจริงที่หน้าแบบสอบถาม</span></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip warn"><i></i>ดูตัวอย่างคำถามได้อย่างเดียว</span><span class="chip">ตอบจริงที่ปุ่ม “เริ่มทำแบบสอบถาม”</span></div>
   <div class="shelf" id="shelf"></div>
 </section>
 
@@ -704,7 +704,7 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);font-si
   const ICO={yellow:'<rect x="6" y="6" width="88" height="88" rx="22" fill="var(--s-yellow)"/>',red:'<circle cx="50" cy="50" r="46" fill="var(--s-red)"/>',blue:'<circle cx="50" cy="50" r="44" fill="var(--s-blue)"/>',pink:'<path d="M50 8 C58 33 67 42 92 50 C67 58 58 67 50 92 C42 67 33 58 8 50 C33 42 42 33 50 8Z" fill="var(--s-pink)" stroke="var(--s-pink)" stroke-width="10" stroke-linejoin="round"/>',orange:'<path d="M50 12 L90 84 L10 84 Z" fill="var(--s-orange)" stroke="var(--s-orange)" stroke-width="14" stroke-linejoin="round"/>',dgreen:'<rect x="4" y="8" width="74" height="44" rx="22" fill="var(--s-dgreen)"/><rect x="22" y="48" width="74" height="44" rx="22" fill="var(--s-dgreen)"/>',green:'<g fill="var(--s-green)"><circle cx="31" cy="31" r="25"/><circle cx="69" cy="31" r="25"/><circle cx="31" cy="69" r="25"/><circle cx="69" cy="69" r="25"/><rect x="25" y="25" width="50" height="50"/></g>'};
   const sh=document.getElementById("shelf");
   sh.innerHTML=`<a class="pc start" href="start/"><span class="k">7 ส่วน · 43 ข้อ · 10–15 นาที</span><h3>เริ่มตอบตั้งแต่ต้น</h3><p>ไม่ต้องบอกชื่อ ข้ามข้อที่ไม่สบายใจได้ และไม่มีคำถามว่าท่านเลือกผู้สมัครหรือพรรคใด ตอบต่อหน้าผู้เก็บข้อมูลเท่านั้น</p><span class="btn">เริ่มทำแบบสอบถาม</span></a>`+
-    P.map(([t,r,d,k],i)=>`<a class="pc" href="survey/#p${i+1}"><svg class="ico" viewBox="0 0 100 100" aria-hidden="true">${ICO[k]}</svg><span class="k">ส่วนที่ ${i+1} · ${r}</span><h3>${t}</h3><p>${d}</p><span class="go">ดูส่วนนี้ ›</span></a>`).join("");
+    P.map(([t,r,d,k],i)=>`<a class="pc" href="survey/?preview=${i+1}"><svg class="ico" viewBox="0 0 100 100" aria-hidden="true">${ICO[k]}</svg><span class="k">ส่วนที่ ${i+1} · ${r}</span><h3>${t}</h3><p>${d}</p><span class="go">ดูส่วนนี้ ›</span></a>`).join("");
   const step=()=>Math.min(sh.clientWidth*.8,620);
   document.getElementById("shL").onclick=()=>sh.scrollBy({left:-step(),behavior:"smooth"});
   document.getElementById("shR").onclick=()=>sh.scrollBy({left:step(),behavior:"smooth"});
