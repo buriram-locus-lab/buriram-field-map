@@ -184,7 +184,7 @@
           return `<div class="grid2">${f("p", "จังหวัด", "เช่น ขอนแก่น")}${f("a", "อำเภอ", "เช่น เมืองขอนแก่น")}${f("t", "ตำบล", "เช่น บ้านทุ่ม")}${f("m", "หมู่บ้านหรือชุมชน", "เช่น บ้านโนนม่วง", true)}</div>
             <p class="small muted">แบบสอบถามนำร่อง: พิมพ์จังหวัด อำเภอ และตำบลที่ผู้ตอบอาศัยอยู่ตามที่ผู้ตอบบอก</p>`;
         }
-        const ds = ["เมืองบุรีรัมย์", "สตึก", "บ้านด่าน", "แคนดง"];
+        const ds = ["เมืองบุรีรัมย์", "สตึก", "บ้านด่าน", "แคนดง", "นางรอง"];   // นางรอง from 22 Dec 2569
         const tb = d.a ? S.tambons.filter(t => t.a === d.a) : [];
         return `<div class="opts row">${ds.map((x, k) => `<label class="opt"><input type="radio" name="res_a" value="${x}" ${d.a === x ? "checked" : ""}><span class="box" aria-hidden="true"></span><span class="ot">อ.${x}</span></label>`).join("")}</div>
           <div class="grid2">
@@ -300,7 +300,7 @@
       ${DEMO ? `<div class="notice"><b>โหมดตัวอย่าง:</b> หน้านี้ใช้ดูและทดลองแบบสอบถามเท่านั้น ระบบไม่ส่งหรือบันทึกคำตอบใด ๆ ใช้ทดลองหรือตรวจภาษาของคำถาม</div>` : ""}
       ${!DEMO ? `<div class="notice ${isPilot() || PHASE === "pilot" ? "acc" : isTestRun() ? "" : "ok"}" id="phasebox">${phaseNote()}</div>` : ""}
       ${INV ? `<div class="notice acc" id="invbox">กำลังตรวจ QR…</div>` : ""}
-      ${SELF ? `<div class="notice acc"><b>ตอบเองออนไลน์</b><br><span class="small">${ONLINE ? "สำหรับผู้มีสิทธิเลือกตั้งท้องถิ่นใน อ.เมืองบุรีรัมย์ สตึก บ้านด่าน หรือแคนดง อายุ 18 ปีขึ้นไป ตอบได้บนมือถือหรือคอมพิวเตอร์ ไม่ต้องบอกชื่อ ข้ามข้อที่ไม่สบายใจได้ และหยุดได้ทุกเมื่อ ตอบได้คนละหนึ่งครั้ง" : "ตอบได้บนมือถือหรือคอมพิวเตอร์ ไม่มีผู้เก็บข้อมูลอยู่ด้วย ถ้าข้อไหนอ่านแล้วงง ตอบตามที่เข้าใจได้เลย แล้วบอกผู้วิจัยภายหลังว่าเป็นข้อไหน"}</span>
+      ${SELF ? `<div class="notice acc"><b>ตอบเองออนไลน์</b><br><span class="small">${ONLINE ? "สำหรับผู้มีสิทธิเลือกตั้งท้องถิ่นใน อ.เมืองบุรีรัมย์ สตึก บ้านด่าน แคนดง หรือนางรอง อายุ 18 ปีขึ้นไป ตอบได้บนมือถือหรือคอมพิวเตอร์ ไม่ต้องบอกชื่อ ข้ามข้อที่ไม่สบายใจได้ และหยุดได้ทุกเมื่อ ตอบได้คนละหนึ่งครั้ง" : "ตอบได้บนมือถือหรือคอมพิวเตอร์ ไม่มีผู้เก็บข้อมูลอยู่ด้วย ถ้าข้อไหนอ่านแล้วงง ตอบตามที่เข้าใจได้เลย แล้วบอกผู้วิจัยภายหลังว่าเป็นข้อไหน"}</span>
         <label class="opt" style="margin-top:10px"><input type="checkbox" id="selfok"><span class="box" aria-hidden="true"></span><span class="ot">ข้าพเจ้าอ่านข้อความข้างบนแล้ว อายุ 18 ปีขึ้นไป และยินดีตอบแบบสอบถาม</span></label></div>` : ""}
       <div class="admin" ${INV || SELF ? `style="display:none"` : ""}>
         <fieldset class="q"><legend class="qh"><span class="qt">วิธีตอบ</span></legend><div class="opts row">
@@ -619,7 +619,7 @@
       if (answered(it) || (it.type === "check" && Array.isArray(st.ans[it.n]))) continue;
       switch (it.type) {
         case "year": st.ans["1"] = 2500 + Math.floor(R() * 50); break;
-        case "residence": { if (isPilot()) { st.ans["3"] = { p: "ทดสอบ", a: "ทดสอบ", t: "ทดสอบ" }; break; } const a = pick(["เมืองบุรีรัมย์", "สตึก", "บ้านด่าน", "แคนดง"]); st.ans["3"] = { a, t: pick(S.tambons.filter(t => t.a === a)).t }; break; }
+        case "residence": { if (isPilot()) { st.ans["3"] = { p: "ทดสอบ", a: "ทดสอบ", t: "ทดสอบ" }; break; } const a = pick(["เมืองบุรีรัมย์", "สตึก", "บ้านด่าน", "แคนดง", "นางรอง"]); st.ans["3"] = { a, t: pick(S.tambons.filter(t => t.a === a)).t }; break; }
         case "lgu": { if (isPilot()) { st.ans["4"] = pick(["pilot:nk", "pilot:mg", "pilot:tb", "pilot:ao"]); break; } const d = st.ans["3"] || {}; const L = S.lgus.filter(l => l.d === d.a && (!d.t || l.t.includes(d.t))); st.ans["4"] = L.length ? pick(L).n : "unsure"; break; }
         case "num": st.ans[it.n] = 1 + Math.floor(R() * 6); break;
         case "income": if (R() < .7) st.ans["12"] = 3000 + Math.floor(R() * 40) * 1000; else st.ans["12b"] = 1 + Math.floor(R() * 9); break;
@@ -972,7 +972,7 @@
 
   function renderOut() {
     app.innerHTML = `<section class="panel"><h2>ขอบคุณสำหรับเวลาของท่าน</h2>
-      <p class="lead">${st.ans["6"] === 2 ? "ท่านเคยตอบแบบสอบถามชุดนี้แล้ว ขอบคุณที่ร่วมงานวิจัยอีกครั้ง ไม่ต้องตอบซ้ำ" : "จากคำตอบในส่วนที่ 1 ท่านไม่อยู่ในกลุ่มที่งานวิจัยนี้ศึกษา (ผู้มีสิทธิเลือกตั้งที่มีชื่อในทะเบียนบ้านใน 4 อำเภอของบุรีรัมย์) จึงขอยุติการตอบเพียงเท่านี้"}</p>
+      <p class="lead">${st.ans["6"] === 2 ? "ท่านเคยตอบแบบสอบถามชุดนี้แล้ว ขอบคุณที่ร่วมงานวิจัยอีกครั้ง ไม่ต้องตอบซ้ำ" : "จากคำตอบในส่วนที่ 1 ท่านไม่อยู่ในกลุ่มที่งานวิจัยนี้ศึกษา (ผู้มีสิทธิเลือกตั้งที่มีชื่อในทะเบียนบ้านใน 5 อำเภอที่ศึกษาของบุรีรัมย์) จึงขอยุติการตอบเพียงเท่านี้"}</p>
       <div class="nav"><button class="btn ghost" id="b">← แก้คำตอบส่วนที่ 1</button>${DEMO ? `<button class="btn" id="c">ทดลองต่อ (โหมดตัวอย่าง)</button>` : ""}</div></section>`;
     $("#b").onclick = () => { st.screen = "part"; st.part = 0; render(); };
     const c = $("#c"); if (c) c.onclick = () => { st.screen = "part"; st.part = 1; render(); };

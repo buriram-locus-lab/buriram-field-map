@@ -162,22 +162,24 @@ function apiMine_(b) {
 }
 
 /* ---------------- progress for the field map (any signed-in account) ----------------
-   Counts only: per LAO code, [Gen Z men, Gen Z women, other men, other women, sex not counted in the quota]. No answers, codes or names leave the sheet. */
+   Counts only: per LAO code, [Gen Z men, Gen Z women, other men, other women, sex not counted in the quota]; rows whose LAO is unknown (U00) per district
+   (realDist / testDist, from item 3). No answers, codes or names leave the sheet. */
 var COUNT_INSTRUMENTS = ["v2.3", "v2.4"];                  // rows answered with these questionnaire versions count toward quotas (v2.4 from 13 Dec 2569)
 function apiProgress_(b) {
   auth_(b.token, "any");
   var v = sheet_(SHEETS.responses, RESP_HEADER).getDataRange().getValues(), h = v[0].map(String);
-  var ci = h.indexOf("code"), ti = h.indexOf("test"), si = h.indexOf("q2"), ii = h.indexOf("instrument");
-  var real = {}, test = {};
+  var ci = h.indexOf("code"), ti = h.indexOf("test"), si = h.indexOf("q2"), ii = h.indexOf("instrument"), di = h.indexOf("q3_district");
+  var real = {}, test = {}, realDist = {}, testDist = {}, known = {};
+  LGUS.forEach(function (l) { known[l.code] = 1; });
   v.slice(1).forEach(function (r) {
     if (ii < 0 || COUNT_INSTRUMENTS.indexOf(String(r[ii])) < 0) return;   // counters restart at questionnaire v2.3; older rows stay in the sheet and in the export
     var m = CODE_RE.exec(String(r[ci])); if (!m) return;
-    var t = +r[ti] === 1 ? test : real, lc = m[2] + m[3];
-    var a = t[lc] || (t[lc] = [0, 0, 0, 0, 0]);
-    var cell = quotaCell(m[1] === "Z" ? "Z" : "O", si >= 0 ? +r[si] : 0);
+    var lc = m[2] + m[3], cell = quotaCell(m[1] === "Z" ? "Z" : "O", si >= 0 ? +r[si] : 0);
+    var t = known[lc] ? (+r[ti] === 1 ? test : real) : (+r[ti] === 1 ? testDist : realDist), key = known[lc] ? lc : String(di >= 0 ? r[di] : "") || "?";
+    var a = t[key] || (t[key] = [0, 0, 0, 0, 0]);   // LAO not known (U00): counted by district from item 3, so it still counts toward the district quota
     a[cell >= 0 ? cell : 4]++;
   });
-  return { real: real, test: test, instrument: COUNT_INSTRUMENTS[0], instruments: COUNT_INSTRUMENTS, accept: phase_() === "live", phase: phase_(), at: new Date().toISOString() };
+  return { real: real, test: test, realDist: realDist, testDist: testDist, instrument: COUNT_INSTRUMENTS[0], instruments: COUNT_INSTRUMENTS, accept: phase_() === "live", phase: phase_(), at: new Date().toISOString() };
 }
 
 /* ---------------- team calendar: who is free on which day (any signed-in account) ----------------
@@ -222,11 +224,11 @@ function apiSetDay_(b) {
 }
 
 /* ---------------- phase switch (admin only): typed on the survey page as pilot / begin / test ----------------
-   Pilot and main collection start only after EC approval, so the approval number is required and written to the log. */
+   No EC review (advisor's instruction): the survey page sends a fixed note in place of an approval number; it is written to the log. */
 function apiSetPhase_(b) {
   var u = auth_(b.token, "admin"), to = String(b.phase || ""), ec = String(b.ec || "").trim().slice(0, 60);
   if (["test", "pilot", "live"].indexOf(to) < 0) throw new Error("ไม่รู้จักโหมดนี้");
-  if (to !== "test" && ec.length < 3) throw new Error("ใส่เลขที่หนังสือรับรองจริยธรรม (EC) ก่อนเปิดเก็บข้อมูล");
+  if (to !== "test" && ec.length < 3) throw new Error("ใส่บันทึกเหตุผล (อย่างน้อย 3 ตัวอักษร) ก่อนเปิดเก็บข้อมูล");
   var p = props_(), from = phase_();
   p.setProperty("PHASE", to); p.setProperty("ACCEPT", to === "live" ? "1" : "0");
   if (to !== "test") p.setProperty("EC_NO", ec);
@@ -286,7 +288,7 @@ function apiExport_(b) {
   return { csv: "﻿" + csv, rows: rows.length - 1, testRows: testRows, name: (W[b.which] ? b.which : "responses") + "_" + Utilities.formatDate(new Date(), TZ, "yyyyMMdd-HHmm") + ".csv" };
 }
 
-/** Fake records for testing the pipeline before EC approval. They carry test = 1. */
+/** Fake records for testing the pipeline. They carry test = 1 and are never counted as real data. */
 function apiSeedTest_(b) {
   var me = auth_(b.token, "admin");
   var n = Math.min(+b.n || 20, 100), made = 0, cdate = todayISO_(), BE = +cdate.slice(0, 4) + 543;
