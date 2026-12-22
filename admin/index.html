@@ -247,7 +247,7 @@ dialog pre{font-family:var(--f-mono);font-size:.76rem;background:var(--sunk);bor
     if (!USERS) { P.innerHTML = '<p class="empty">กำลังโหลดบัญชี…</p>'; api("users").then(function (j) { if (!j.ok) return fail(j); USERS = j.users; renderUsers(); }); return; }
     var me = Auth.get().user.username;
     P.innerHTML = '<div class="card" style="display:grid;gap:10px"><h3>เพิ่มบัญชี</h3><form class="form-row" id="add" autocomplete="off">' +
-      '<label>ชื่อผู้ใช้ (a–z 0–9 . _ -)<input class="txt" name="username" required pattern="[a-z0-9._\\-]{3,20}" autocapitalize="none" spellcheck="false"></label>' +
+      '<label>ชื่อผู้ใช้ (a–z 0–9 . _ - · ตัวพิมพ์ใหญ่จะเปลี่ยนเป็นตัวเล็กให้เอง)<input class="txt" name="username" required pattern="[A-Za-z0-9._\\-]{3,20}" title="3–20 ตัว ใช้ได้เฉพาะ a–z 0–9 จุด ขีดล่าง ขีดกลาง ไม่มีเว้นวรรค" autocapitalize="none" spellcheck="false" oninput="var p=this.selectionStart;this.value=this.value.toLowerCase();try{this.setSelectionRange(p,p)}catch(e){}"></label>' +
       '<label>ชื่อที่แสดง<input class="txt" name="name" placeholder="เช่น ผู้ช่วยวิจัย 3"></label>' +
       '<label>สิทธิ์<select name="role"><option value="enumerator">ผู้เก็บข้อมูล</option><option value="admin">ผู้ดูแล (ดูข้อมูลได้)</option></select></label>' +
       '<label>เลขผู้เก็บ<select name="enumerator"><option value="">ไม่มี</option>' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<option>' + n + '</option>'; }).join("") + '</select></label>' +
