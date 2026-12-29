@@ -34,7 +34,7 @@ main.wrap{display:grid;gap:18px;padding-top:24px}
 @media (max-width:900px){.dists{grid-template-columns:1fr 1fr}}@media (max-width:520px){.dists{grid-template-columns:1fr}}
 .dist{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;gap:8px}
 .dist .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.cells{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.cells{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.cells.c4{grid-template-columns:repeat(4,1fr)}
 .cell{display:grid;gap:3px;font-size:.74rem;color:var(--muted)}
 .cell .m{height:34px;border-radius:8px;background:var(--sunk);position:relative;overflow:hidden}
 .cell .m i{position:absolute;inset:auto 0 0 0;background:var(--mg);opacity:.85}
@@ -84,7 +84,9 @@ dialog pre{font-family:var(--f-mono);font-size:.76rem;background:var(--sunk);bor
 (function () {
   "use strict";
   var $ = function (s, el) { return (el || document).querySelector(s); }, esc = Auth.esc, root = $("#root");
-  var DIST = ["เมืองบุรีรัมย์", "สตึก", "บ้านด่าน", "แคนดง", "นางรอง"], CELL = ["Gen Z", "รุ่นอื่น"];   /* 29 Dec 2569 (advisor): quota = district × generation, no sex split */
+  var DIST = ["เมืองบุรีรัมย์", "สตึก", "บ้านด่าน", "แคนดง", "นางรอง"], CELL2 = ["Gen Z", "รุ่นอื่น"], CELL4 = ["Gen Z ชาย", "Gen Z หญิง", "รุ่นอื่น ชาย", "รุ่นอื่น หญิง"];   /* 29 Dec 2569 (advisor): main quota = district × generation; the old sex split stays as a view */
+  var SPLIT = false; try { SPLIT = localStorage.getItem("bfm.admin.sex") === "1"; } catch (e) {}
+  var CELL = SPLIT ? CELL4 : CELL2;
   var RE = /^([ZYXB])([NMTAU])(\d{2})-(\d{2})(\d{2})-([1-9])(\d{2})$/;
   var D = null, CONTACTS = null, USERS = null, TIER = 236, TAB = location.hash === "#users" ? "pu" : "pl";
   var demo = function () { var s = Auth.get(); return !!(s && s.demo); };
@@ -123,8 +125,9 @@ dialog pre{font-family:var(--f-mono);font-size:.76rem;background:var(--sunk);bor
   function msg(t, bad) { var m = $("#msg"); if (!m) return; m.textContent = t || ""; m.style.color = bad ? "var(--bad)" : "var(--muted)"; }
   function fail(j) { if (j.auth) return start(); msg(j.error || "ทำรายการไม่สำเร็จ", true); }
   function parse(code) { var m = RE.exec(code); return m ? { gen: m[1], lgu: m[2] + m[3], ddmm: m[4] + m[5], en: m[6], seq: m[7] } : null; }
-  function cellOf(r, p) { return p.gen === "Z" ? 0 : 1; }   /* every respondent counts, whatever the sex (item 2 answers 3 and 4 too) */
-  function m2(t) { return t.length === 4 ? [t[0] + t[1], t[2] + t[3]] : t; }   /* targets still come as [Gen Z ชาย, Gen Z หญิง, รุ่นอื่น ชาย, รุ่นอื่น หญิง] */
+  function cellOf(r, p) { if (!SPLIT) return p.gen === "Z" ? 0 : 1; if (r.sex !== 1 && r.sex !== 2) return -1; return (p.gen === "Z" ? 0 : 2) + (r.sex === 2 ? 1 : 0); }   /* no split: every respondent counts, whatever the sex · split: as before (sex 3 and 4 not in a cell) */
+  function m2(t) { return !SPLIT && t.length === 4 ? [t[0] + t[1], t[2] + t[3]] : t; }   /* targets come as [Gen Z ชาย, Gen Z หญิง, รุ่นอื่น ชาย, รุ่นอื่น หญิง] */
+  function zeros() { return CELL.map(function () { return 0; }); }
   function stat(v, l, f, color) { return '<div class="stat"><b' + (color ? ' style="color:' + color + '"' : '') + '>' + v + '</b><span>' + l + '</span>' + (f != null ? '<div class="bar"><i style="width:' + Math.min(100, f * 100).toFixed(1) + '%"></i></div>' : '') + '</div>'; }
   function dialog(title, html) { $("#dlgT").textContent = title; $("#dlgB").innerHTML = html; $("#dlg").showModal(); }
   $("#dlgX").onclick = function () { $("#dlg").close(); };
@@ -191,6 +194,7 @@ dialog pre{font-family:var(--f-mono);font-size:.76rem;background:var(--sunk);bor
     root.innerHTML = headBar("หลังบ้านแบบสอบถาม", "Econ Socio-Lab · ข้อมูลจาก Google Sheet ของผู้วิจัย") +
       '<div class="tools"><span class="chip ' + (D.accept ? "mint" : "warn") + '"><i></i>' + (D.phase === "pilot" ? "โหมดนำร่อง · คำตอบอยู่ในชีต “คำตอบ (นำร่อง)”" : D.accept ? "เปิดรับข้อมูลจริงแล้ว" : "ยังไม่เปิดรับข้อมูลจริง (รับเฉพาะข้อมูลทดสอบ)") + (D.ec ? " · EC " + esc(D.ec) : "") + '</span>' +
       '<label class="chip"><input type="checkbox" id="showTest"' + (D.accept ? "" : " checked") + '> แสดงข้อมูลทดสอบ</label>' +
+      '<label class="chip"><input type="checkbox" id="split"' + (SPLIT ? " checked" : "") + '> แยกชาย/หญิง (แบบเดิม)</label>' +
       '<label class="chip">เป้า <select id="tier" style="border:0;background:none;font:inherit;color:inherit;min-height:0;padding:0"><option value="200">200</option><option value="236" selected>236</option><option value="353">353</option></select></label>' +
       '<button class="btn sm" id="reload">รีเฟรช</button></div>' +
       '<section class="stats" id="stats"></section><section class="dists" id="dists" aria-label="ความคืบหน้ารายอำเภอ"></section>' +
@@ -199,6 +203,7 @@ dialog pre{font-family:var(--f-mono);font-size:.76rem;background:var(--sunk);bor
     wireHead();
     $("#tier").value = String(TIER);
     $("#reload").onclick = loadAdmin; $("#showTest").onchange = draw; $("#tier").onchange = function () { TIER = +this.value; draw(); };
+    $("#split").onchange = function () { SPLIT = this.checked; CELL = SPLIT ? CELL4 : CELL2; try { localStorage.setItem("bfm.admin.sex", SPLIT ? "1" : "0"); } catch (e) {} draw(); };
     document.querySelectorAll(".tab").forEach(function (t) { t.onclick = function () { TAB = t.dataset.p; document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-selected", x === t); $("#" + x.dataset.p).hidden = x !== t; }); if (TAB === "pu") renderUsers(); }; });
     draw();
   }
@@ -212,13 +217,13 @@ dialog pre{font-family:var(--f-mono);font-size:.76rem;background:var(--sunk);bor
     var oldOnline = R.filter(function (r) { return r.p.gen !== "Z" && (r.mode === 2 || r.p.en === "9"); }).length;
     $("#stats").innerHTML += stat(menP + "%", "ผู้ชาย " + men + " คน · ควรไม่ต่ำกว่าราว 30%", Math.min(1, menP / 30), menP < 30 ? "var(--warn)" : "") +
       stat(oldOnline, "รุ่นอื่นที่ตอบออนไลน์ · เป้า 15–20 คน", Math.min(1, oldOnline / 15));
-    var byL = {}; D.lgus.forEach(function (l) { byL[l.code] = [0, 0]; });
-    var byD = {}; R.forEach(function (r) { var c = cellOf(r, r.p); if (c < 0) return; if (byL[r.p.lgu]) byL[r.p.lgu][c]++; else if (r.district) { (byD[r.district] = byD[r.district] || [0, 0])[c]++; } }); /* LAO unknown (U00): still counts toward its district */
+    var byL = {}; D.lgus.forEach(function (l) { byL[l.code] = zeros(); });
+    var byD = {}; R.forEach(function (r) { var c = cellOf(r, r.p); if (c < 0) return; if (byL[r.p.lgu]) byL[r.p.lgu][c]++; else if (r.district) { (byD[r.district] = byD[r.district] || zeros())[c]++; } }); /* LAO unknown (U00): still counts toward its district */
     $("#dists").innerHTML = DIST.map(function (d) {
-      var tgt = m2(D.district[TIER][d]), got = (byD[d] || [0, 0]).slice(); D.lgus.filter(function (l) { return l.d === d; }).forEach(function (l) { byL[l.code].forEach(function (v, i) { got[i] += v; }); });
+      var tgt = m2(D.district[TIER][d]), got = (byD[d] || zeros()).slice(); D.lgus.filter(function (l) { return l.d === d; }).forEach(function (l) { byL[l.code].forEach(function (v, i) { got[i] += v; }); });
       var tot = got.reduce(function (a, b) { return a + b; }, 0), T = tgt.reduce(function (a, b) { return a + b; }, 0);
-      return '<div class="dist"><div class="top"><h3>อ.' + d + '</h3><span class="num">' + tot + ' / ' + T + '</span></div><div class="cells">' +
-        CELL.map(function (n, i) { var f = Math.min(1, tgt[i] ? got[i] / tgt[i] : 0); return '<div class="cell' + (i > 0 ? " o" : "") + (got[i] >= tgt[i] ? " full" : "") + '"><div class="m"><i style="height:' + (f * 100).toFixed(0) + '%"></i></div><span class="v">' + got[i] + '/' + tgt[i] + '</span><span>' + n + '</span></div>'; }).join("") + '</div></div>';
+      return '<div class="dist"><div class="top"><h3>อ.' + d + '</h3><span class="num">' + tot + ' / ' + T + '</span></div><div class="cells' + (SPLIT ? " c4" : "") + '">' +
+        CELL.map(function (n, i) { var f = Math.min(1, tgt[i] ? got[i] / tgt[i] : 0); return '<div class="cell' + (i >= CELL.length / 2 ? " o" : "") + (got[i] >= tgt[i] ? " full" : "") + '"><div class="m"><i style="height:' + (f * 100).toFixed(0) + '%"></i></div><span class="v">' + got[i] + '/' + tgt[i] + '</span><span>' + n + '</span></div>'; }).join("") + '</div></div>';
     }).join("");
     $("#pl").innerHTML = '<p class="small muted">เป้าราย อปท. ตามแผนที่ภาคสนาม (เป้า ' + TIER + ') · ช่องเป็น ได้/เป้า · ' + R.filter(function (r) { return r.p.lgu === "U00"; }).length + ' ชุดไม่ทราบ อปท. (U00)</p><div class="tscroll"><table><thead><tr><th>รหัส</th><th>อปท.</th><th>อำเภอ</th>' + CELL.map(function (c) { return '<th class="r">' + c + '</th>'; }).join("") + '<th class="r">รวม</th></tr></thead><tbody>' +
       D.lgus.map(function (l) { var t = m2(l.target[TIER]), g = byL[l.code], G = g.reduce(function (a, b) { return a + b; }, 0), TT = t.reduce(function (a, b) { return a + b; }, 0);
